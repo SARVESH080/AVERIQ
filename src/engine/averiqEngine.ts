@@ -5,6 +5,7 @@ import {
   Agent03HospitalMatch,
   Ambulance,
   AmbulanceCandidateEvaluation,
+  AmbulanceScoreBreakdown,
   AmbulanceTier,
   Coordinates,
   EmergencyInput,
@@ -15,6 +16,37 @@ import {
 } from '../types/averiq';
 
 const GRID_TO_KM = 0.024; // ~24m per map unit -> ~24km city width
+
+// Transparent composite model used by Agent 02. The UI renders these weights
+// directly so a dispatcher can audit how any recommendation was scored.
+export const ALLOCATION_MODEL = {
+  suitabilityWeight: 0.42,
+  gpsTrustWeight: 0.28,
+  etaWeight: 0.3,
+  gpsTrustThreshold: 70,
+  etaPenaltyPerMinute: 3.8,
+} as const;
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+export function describeSuitability(
+  unitTier: AmbulanceTier,
+  emergencyType: EmergencyType,
+  label: AmbulanceCandidateEvaluation['suitability']
+): string {
+  if (label === 'Optimal Match') {
+    return `${unitTier} is the optimal clinical tier for a ${emergencyType} emergency.`;
+  }
+  if (label === 'Suitable') {
+    return `${unitTier} can stabilise a ${emergencyType} emergency, but is not the primary tier.`;
+  }
+  if (label === 'Limited') {
+    return `${unitTier} carries limited equipment for a ${emergencyType} emergency.`;
+  }
+  return `${unitTier} lacks the life-support capability this ${emergencyType} emergency requires.`;
+}
 
 export function calcDistanceKm(a: Coordinates, b: Coordinates): number {
   const dx = a.x - b.x;
@@ -251,14 +283,33 @@ export function runAgent02Allocation(
     }
 
     // Composite optimization score (only meaningful for trusted & available units)
+    const etaScore = Math.max(0, 100 - etaMinutes * ALLOCATION_MODEL.etaPenaltyPerMinute);
     let compositeScore = 0;
+    let breakdown: AmbulanceScoreBreakdown;
+
     if (gpsTrusted && isAvailable) {
-      const etaScore = Math.max(0, 100 - etaMinutes * 3.8);
-      compositeScore = Math.round(
-        suit.weight * 0.42 + unit.gpsScore * 0.28 + etaScore * 0.30
-      );
+      const suitabilityPoints = suit.weight * ALLOCATION_MODEL.suitabilityWeight;
+      const gpsTrustPoints = unit.gpsScore * ALLOCATION_MODEL.gpsTrustWeight;
+      const etaPoints = etaScore * ALLOCATION_MODEL.etaWeight;
+      compositeScore = Math.round(suitabilityPoints + gpsTrustPoints + etaPoints);
+      breakdown = {
+        suitabilityWeight: suit.weight,
+        suitabilityPoints: round1(suitabilityPoints),
+        gpsTrustPoints: round1(gpsTrustPoints),
+        etaPoints: round1(etaPoints),
+        etaRawScore: Math.round(etaScore),
+        eligible: true,
+      };
     } else {
       compositeScore = Math.max(5, Math.round(unit.gpsScore * 0.25));
+      breakdown = {
+        suitabilityWeight: suit.weight,
+        suitabilityPoints: 0,
+        gpsTrustPoints: 0,
+        etaPoints: 0,
+        etaRawScore: 0,
+        eligible: false,
+      };
     }
 
     return {
@@ -272,8 +323,10 @@ export function runAgent02Allocation(
       gpsScore: unit.gpsScore,
       gpsStatus: unit.gpsStatus,
       suitability: suit.label,
+      suitabilityReason: describeSuitability(unit.unitTier, emergencyType, suit.label),
       etaMinutes,
       compositeScore,
+      breakdown,
       excludedReason,
       isRecommended: false,
     };

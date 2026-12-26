@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { History, Search } from 'lucide-react';
+import { History, Search, UserCheck } from 'lucide-react';
+import { DecisionJournal } from '../components/DecisionJournal';
+import { Panel, PanelHeader, Pill } from '../components/ui';
 import { useAveriq } from '../context/AveriqContext';
 import { LogCategory } from '../types/averiq';
 
@@ -15,7 +17,7 @@ const CATEGORIES: Array<'All' | LogCategory> = [
 ];
 
 export const DispatchHistoryPage: React.FC = () => {
-  const { logs } = useAveriq();
+  const { logs, dispatcherDecisions } = useAveriq();
   const [selectedCategory, setSelectedCategory] = useState<'All' | LogCategory>('All');
   const [query, setQuery] = useState('');
 
@@ -83,6 +85,19 @@ export const DispatchHistoryPage: React.FC = () => {
           </button>
         ))}
       </div>
+
+      {/* Dispatcher decision journal */}
+      <Panel>
+        <PanelHeader
+          title="Dispatcher decision journal"
+          description="Every approve, override, reject and reassignment action, with the AI recommendation it was compared against."
+          icon={UserCheck}
+          action={<Pill tone="neutral">{dispatcherDecisions.length} decisions</Pill>}
+        />
+        <div className="p-5">
+          <DecisionJournal showHeader={false} />
+        </div>
+      </Panel>
 
       {/* Chronological Activity Table */}
       <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-[#0B111E]">

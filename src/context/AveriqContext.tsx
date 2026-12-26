@@ -5,6 +5,7 @@ import {
   INITIAL_AGENT_METRICS,
   INITIAL_ALERTS,
   INITIAL_AMBULANCES,
+  INITIAL_DISPATCHER_DECISIONS,
   INITIAL_HISTORICAL_COUNT,
   INITIAL_HOSPITALS,
   INITIAL_LOGS,
@@ -21,6 +22,7 @@ import {
   AgentCommunication,
   AgentMonitorMetric,
   Ambulance,
+  DispatcherDecision,
   EmergencyCase,
   EmergencyInput,
   Hospital,
@@ -53,6 +55,7 @@ interface AveriqContextValue {
   setSelectedCaseId: (id: string | null) => void;
   secondaryConflictCaseId: string | null;
   logs: ActivityLog[];
+  dispatcherDecisions: DispatcherDecision[];
   agentMetrics: AgentMonitorMetric[];
   agentComms: AgentCommunication[];
   alerts: SystemAlert[];
@@ -72,6 +75,8 @@ interface AveriqContextValue {
   simulateSecondEmergency: () => Promise<void>;
   simulateAmbulanceDelay: (targetCaseId?: string) => Promise<void>;
   approveReassignment: (caseId: string, overrideAmbulanceId?: string) => void;
+  rejectAssignment: (caseId: string, reason?: string) => void;
+  reopenCase: (caseId: string) => void;
   acknowledgeAlert: (alertId: string) => void;
   restoreDelayedAmbulance: (ambulanceId: string) => void;
   toggleGpsAnomalySimulation: (ambulanceId: string) => void;
@@ -90,13 +95,16 @@ function sleep(ms: number) {
 }
 
 export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [activeSection, setActiveSection] = useState<NavSection>('home');
   const [ambulances, setAmbulances] = useState<Ambulance[]>(INITIAL_AMBULANCES);
   const [hospitals, setHospitals] = useState<Hospital[]>(INITIAL_HOSPITALS);
   const [cases, setCases] = useState<EmergencyCase[]>(INITIAL_ACTIVE_CASES);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [secondaryConflictCaseId, setSecondaryConflictCaseId] = useState<string | null>(null);
   const [logs, setLogs] = useState<ActivityLog[]>(INITIAL_LOGS);
+  const [dispatcherDecisions, setDispatcherDecisions] = useState<DispatcherDecision[]>(
+    INITIAL_DISPATCHER_DECISIONS
+  );
   const [agentMetrics, setAgentMetrics] = useState<AgentMonitorMetric[]>(INITIAL_AGENT_METRICS);
   const [agentComms, setAgentComms] = useState<AgentCommunication[]>(INITIAL_AGENT_COMMS);
   const [alerts, setAlerts] = useState<SystemAlert[]>(INITIAL_ALERTS);
@@ -182,6 +190,19 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         },
         ...prev,
       ]);
+    },
+    []
+  );
+
+  const appendDecision = useCallback(
+    (decision: Omit<DispatcherDecision, 'id' | 'timestamp' | 'dispatcher'>) => {
+      const entry: DispatcherDecision = {
+        ...decision,
+        id: `DEC-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
+        timestamp: nowTime(),
+        dispatcher: 'Dispatcher Console #01',
+      };
+      setDispatcherDecisions((prev) => [entry, ...prev]);
     },
     []
   );
@@ -551,13 +572,28 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }.`
       );
 
+      appendDecision({
+        emergencyId: caseId,
+        action: isOverride ? 'Overridden' : 'Approved',
+        ambulanceId: finalAmbId,
+        hospitalId: finalHospId,
+        aiRecommendedAmbulanceId: target.allocation.recommendedAmbulanceId,
+        aiRecommendedHospitalId: target.hospitalMatch.recommendedHospitalId,
+        reason: isOverride ? overrideReason || 'Manual dispatcher tactical override' : undefined,
+        summary: isOverride
+          ? `Replaced AI recommendation with ${finalAmbId} → ${chosenHosp?.shortName ?? finalHospId}.`
+          : `Accepted AI recommendation: ${finalAmbId} (ETA ${eta} min) → ${
+              chosenHosp?.shortName ?? finalHospId
+            }.`,
+      });
+
       setDemoBannerMessage(
         `${caseId} dispatched: ${finalAmbId} is now Busy (ETA ${eta}m) en route to ${
           chosenHosp?.shortName ?? finalHospId
         }.`
       );
     },
-    [appendComm, appendLog]
+    [appendComm, appendDecision, appendLog]
   );
 
   const simulateSecondEmergency = useCallback(async () => {
@@ -1122,11 +1158,114 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         `Reassignment APPROVED: ${finalNewAmbId} en route to ${caseId} (ETA ${finalEta}m). ${delayedAmbulanceId} stood down.`
       );
 
+      appendDecision({
+        emergencyId: caseId,
+        action:
+          overrideAmbulanceId && overrideAmbulanceId !== proposedAmbulanceId
+            ? 'Reassignment Overridden'
+            : 'Reassignment Approved',
+        ambulanceId: finalNewAmbId,
+        hospitalId: hospId,
+        aiRecommendedAmbulanceId: proposedAmbulanceId,
+        aiRecommendedHospitalId: target.hospitalMatch.recommendedHospitalId,
+        reason:
+          overrideAmbulanceId && overrideAmbulanceId !== proposedAmbulanceId
+            ? `Dispatcher chose ${finalNewAmbId} instead of ${proposedAmbulanceId}.`
+            : undefined,
+        summary: `${delayedAmbulanceId} stood down; ${finalNewAmbId} now responding to ${caseId} (ETA ${finalEta} min).`,
+      });
+
       setDemoBannerMessage(
         `Reassignment Confirmed: ${finalNewAmbId} is now actively responding to ${caseId} (ETA ${finalEta}m).`
       );
     },
-    [appendComm, appendLog]
+    [appendComm, appendDecision, appendLog]
+  );
+
+  const rejectAssignment = useCallback(
+    (caseId: string, reason?: string) => {
+      const target = casesRef.current.find((c) => c.id === caseId);
+      if (!target || target.lifecycleStatus !== 'Awaiting Approval') return;
+      const cleanReason = reason?.trim();
+
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId ? { ...c, lifecycleStatus: 'Rejected' as const } : c
+        )
+      );
+
+      appendLog(
+        'Dispatcher Approval',
+        'Dispatcher Console #01',
+        `Rejected AVERIQ recommendation for ${caseId}`,
+        `Dispatcher rejected ${target.allocation.recommendedAmbulanceId} → ${
+          target.hospitalMatch.recommendedHospitalName
+        }. No unit was dispatched.${cleanReason ? ` Reason: ${cleanReason}` : ' No reason recorded.'}`,
+        'warning',
+        caseId
+      );
+
+      appendComm(
+        'Dispatcher',
+        'AVERIQ Core',
+        caseId,
+        'APPROVAL',
+        `REJECTED: AI recommendation for ${caseId} was not dispatched.${
+          cleanReason ? ` Reason: ${cleanReason}` : ''
+        }`
+      );
+
+      appendDecision({
+        emergencyId: caseId,
+        action: 'Rejected',
+        ambulanceId: target.allocation.recommendedAmbulanceId,
+        hospitalId: target.hospitalMatch.recommendedHospitalId,
+        aiRecommendedAmbulanceId: target.allocation.recommendedAmbulanceId,
+        aiRecommendedHospitalId: target.hospitalMatch.recommendedHospitalId,
+        reason: cleanReason,
+        summary: `Rejected AI recommendation; no unit dispatched.${cleanReason ? ` Reason: ${cleanReason}` : ''}`,
+      });
+
+      setDemoBannerMessage(
+        `${caseId} recommendation rejected. No unit was dispatched — it stays in the audit trail.`
+      );
+    },
+    [appendComm, appendDecision, appendLog]
+  );
+
+  const reopenCase = useCallback(
+    (caseId: string) => {
+      const target = casesRef.current.find((c) => c.id === caseId);
+      if (!target || target.lifecycleStatus !== 'Rejected') return;
+
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId ? { ...c, lifecycleStatus: 'Awaiting Approval' as const } : c
+        )
+      );
+
+      appendLog(
+        'Dispatcher Approval',
+        'Dispatcher Console #01',
+        `Reopened ${caseId} for review`,
+        `Rejected recommendation returned to the dispatcher approval queue for a second look at ${target.allocation.recommendedAmbulanceId}.`,
+        'info',
+        caseId
+      );
+
+      appendDecision({
+        emergencyId: caseId,
+        action: 'Reopened',
+        ambulanceId: target.allocation.recommendedAmbulanceId,
+        hospitalId: target.hospitalMatch.recommendedHospitalId,
+        aiRecommendedAmbulanceId: target.allocation.recommendedAmbulanceId,
+        aiRecommendedHospitalId: target.hospitalMatch.recommendedHospitalId,
+        summary: 'Returned the rejected recommendation to the approval queue.',
+      });
+
+      setDemoBannerMessage(`${caseId} reopened — the AI recommendation is back in the approval queue.`);
+    },
+    [appendDecision, appendLog]
   );
 
   const acknowledgeAlert = useCallback((alertId: string) => {
@@ -1226,6 +1365,7 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSelectedCaseId(null);
     setSecondaryConflictCaseId(null);
     setLogs(INITIAL_LOGS);
+    setDispatcherDecisions(INITIAL_DISPATCHER_DECISIONS);
     setAgentMetrics(INITIAL_AGENT_METRICS);
     setAgentComms(INITIAL_AGENT_COMMS);
     setAlerts(INITIAL_ALERTS);
@@ -1247,6 +1387,7 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSelectedCaseId,
     secondaryConflictCaseId,
     logs,
+    dispatcherDecisions,
     agentMetrics,
     agentComms,
     alerts,
@@ -1261,6 +1402,8 @@ export const AveriqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     simulateSecondEmergency,
     simulateAmbulanceDelay,
     approveReassignment,
+    rejectAssignment,
+    reopenCase,
     acknowledgeAlert,
     restoreDelayedAmbulance,
     toggleGpsAnomalySimulation,
