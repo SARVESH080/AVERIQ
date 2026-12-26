@@ -4,6 +4,7 @@ import { MarketingShell } from './components/MarketingShell';
 import { AveriqProvider, useAveriq } from './context/AveriqContext';
 import { AgentMonitoringPage } from './pages/AgentMonitoringPage';
 import { AmbulanceFleetPage } from './pages/AmbulanceFleetPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { DispatchHistoryPage } from './pages/DispatchHistoryPage';
 import { EmergencyManagementPage } from './pages/EmergencyManagementPage';
 import { GpsTrustPage } from './pages/GpsTrustPage';
@@ -44,6 +45,8 @@ const ActiveView: React.FC = () => {
       return <DispatchHistoryPage />;
     case 'system-alerts':
       return <SystemAlertsPage />;
+    case 'analytics':
+      return <AnalyticsPage />;
     default:
       return <LandingPage />;
   }

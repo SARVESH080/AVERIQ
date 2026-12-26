@@ -52,9 +52,9 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
                   type="button"
                   onClick={() => go(link.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                  className={`rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors ${
                     active
-                      ? 'bg-elevated text-ink'
+                      ? 'bg-accent/10 text-accent'
                       : 'text-muted hover:bg-elevated/60 hover:text-ink'
                   }`}
                 >
@@ -68,7 +68,7 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
             <button
               type="button"
               onClick={() => go('overview')}
-              className="hidden items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-canvas transition hover:bg-accent/90 sm:inline-flex"
+              className="hidden h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-[13px] font-semibold text-canvas transition-colors hover:bg-accent/90 sm:inline-flex"
             >
               Open live dashboard
               <ArrowRight className="h-4 w-4" />
@@ -105,7 +105,7 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
               <button
                 type="button"
                 onClick={() => go('overview')}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-canvas"
+                className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-semibold text-canvas"
               >
                 Open live dashboard
                 <ArrowRight className="h-4 w-4" />

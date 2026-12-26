@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Ambulance as AmbulanceIcon, Building2, Navigation, Radio } from 'lucide-react';
+import {
+  AlertTriangle,
+  Ambulance as AmbulanceIcon,
+  Building2,
+  MapPin,
+  Navigation,
+  X,
+} from 'lucide-react';
 import { useAveriq } from '../context/AveriqContext';
 
 type SelectedEntity =
@@ -76,17 +83,19 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   }, [ambulances, cases, hospitals, selected]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-800/80 bg-[#070C17]">
+    <div className="relative overflow-hidden rounded-[14px] border border-line bg-rail">
       {/* Map Header Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0B111E]/90 px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <Radio className="h-4 w-4 text-cyan-400" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
+            <MapPin className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </span>
           <div>
-            <h3 className="text-sm font-semibold text-slate-100">
-              Chennai Metro EMS Tactical Grid (Simulated)
+            <h3 className="text-[13.5px] font-semibold text-ink">
+              Live map · Chennai Metro EMS (Simulated)
             </h3>
-            <p className="text-xs text-slate-400">
-              Live vector telemetry · Units, trauma hubs &amp; GPS anomaly isolation
+            <p className="mt-0.5 text-xs text-muted">
+              Vector telemetry · units, trauma hubs &amp; GPS anomaly isolation
             </p>
           </div>
         </div>
@@ -95,24 +104,26 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           <button
             type="button"
             onClick={() => setShowRoutes((v) => !v)}
-            className={`rounded-md border px-2.5 py-1 font-medium transition ${
+            aria-pressed={showRoutes}
+            className={`h-8 rounded-[10px] border px-3 font-medium transition-colors ${
               showRoutes
-                ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
-                : 'border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                ? 'border-accent/40 bg-accent/10 text-accent'
+                : 'border-line bg-elevated text-muted hover:text-ink'
             }`}
           >
-            Dispatch Corridors
+            Dispatch corridors
           </button>
           <button
             type="button"
             onClick={() => setShowGpsDrift((v) => !v)}
-            className={`rounded-md border px-2.5 py-1 font-medium transition ${
+            aria-pressed={showGpsDrift}
+            className={`h-8 rounded-[10px] border px-3 font-medium transition-colors ${
               showGpsDrift
-                ? 'border-red-500/40 bg-red-500/10 text-red-300'
-                : 'border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                ? 'border-danger/40 bg-danger/10 text-danger'
+                : 'border-line bg-elevated text-muted hover:text-ink'
             }`}
           >
-            GPS Drift Vectors
+            GPS drift vectors
           </button>
         </div>
       </div>
@@ -130,7 +141,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
               <path
                 d="M 40 0 L 0 0 0 40"
                 fill="none"
-                stroke="rgba(56, 189, 248, 0.05)"
+                stroke="rgba(148, 163, 184, 0.05)"
                 strokeWidth="1"
               />
             </pattern>
@@ -139,28 +150,28 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
               <path
                 d="M 160 0 L 0 0 0 160"
                 fill="none"
-                stroke="rgba(56, 189, 248, 0.11)"
+                stroke="rgba(148, 163, 184, 0.1)"
                 strokeWidth="1"
               />
             </pattern>
             <linearGradient id="coastSea" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#091527" />
-              <stop offset="100%" stopColor="#051122" />
+              <stop offset="0%" stopColor="#0E1A2C" />
+              <stop offset="100%" stopColor="#0A1423" />
             </linearGradient>
           </defs>
 
           {/* Land & Bay of Bengal Coastline */}
-          <rect width="1000" height="620" fill="#060B15" />
+          <rect width="1000" height="620" fill="#0A101C" />
           <rect width="1000" height="620" fill="url(#gridMajor)" />
 
           {/* Coastline along East (Bay of Bengal) */}
           <path
             d="M 760 0 C 745 120, 748 220, 725 320 C 705 410, 735 510, 755 620 L 1000 620 L 1000 0 Z"
             fill="url(#coastSea)"
-            stroke="rgba(34, 211, 238, 0.22)"
+            stroke="rgba(34, 211, 238, 0.18)"
             strokeWidth="1.5"
           />
-          <text x="830" y="305" fill="rgba(56, 189, 248, 0.28)" fontSize="13" letterSpacing="4">
+          <text x="830" y="305" fill="rgba(148, 163, 184, 0.32)" fontSize="13" letterSpacing="4">
             BAY OF BENGAL
           </text>
 
@@ -181,15 +192,15 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           />
 
           {/* Major Arterial Highways */}
-          <g stroke="rgba(148, 163, 184, 0.17)" strokeWidth="2" fill="none">
+          <g stroke="rgba(148, 163, 184, 0.14)" strokeWidth="2" fill="none">
             {/* Inner Ring Road */}
             <path d="M 190 95 L 185 270 L 235 425 L 480 515" />
             {/* Anna Salai / GST Road */}
-            <path d="M 620 135 L 495 255 L 385 425 L 215 565" strokeWidth="2.5" stroke="rgba(56,189,248,0.22)" />
+            <path d="M 620 135 L 495 255 L 385 425 L 215 565" strokeWidth="2.5" stroke="rgba(34,211,238,0.2)" />
             {/* Poonamallee High Rd */}
             <path d="M 40 245 L 285 215 L 615 150" />
             {/* OMR IT Corridor */}
-            <path d="M 605 445 L 675 560" stroke="rgba(56,189,248,0.2)" />
+            <path d="M 605 445 L 675 560" stroke="rgba(34,211,238,0.18)" />
             {/* East Coast Link */}
             <path d="M 640 160 L 635 305 L 605 445" />
           </g>
@@ -314,19 +325,19 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                   width="22"
                   height="22"
                   rx="5"
-                  fill={isSel ? '#082F49' : '#0B162B'}
-                  stroke={isSel ? '#22D3EE' : '#38BDF8'}
+                  fill={isSel ? '#172338' : '#111C2E'}
+                  stroke={isSel ? '#F8FAFC' : '#22D3EE'}
                   strokeWidth={isSel ? '2' : '1.4'}
                 />
                 <path
                   d="M -4 -1.5 H -1.5 V -4 H 1.5 V -1.5 H 4 V 1.5 H 1.5 V 4 H -1.5 V 1.5 H -4 Z"
-                  fill="#38BDF8"
+                  fill="#22D3EE"
                 />
                 <text
                   x="0"
                   y="22"
                   textAnchor="middle"
-                  fill="#BAE6FD"
+                  fill="#CBD5E1"
                   fontSize="9.5"
                   fontWeight="600"
                 >
@@ -365,8 +376,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                 )}
                 <polygon
                   points="0,-12 12,0 0,12 -12,0"
-                  fill="#0B111E"
-                  stroke={isSel ? '#FFFFFF' : color}
+                  fill="#111C2E"
+                  stroke={isSel ? '#F8FAFC' : color}
                   strokeWidth="2.2"
                 />
                 <circle r="4" fill={color} />
@@ -376,7 +387,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                   width="76"
                   height="15"
                   rx="3"
-                  fill="#060911"
+                  fill="#0A101C"
                   stroke={color}
                   strokeWidth="0.9"
                 />
@@ -415,8 +426,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
               >
                 <circle
                   r={isSel ? 13 : 10}
-                  fill="#0B111E"
-                  stroke={isSel ? '#FFFFFF' : color}
+                  fill="#111C2E"
+                  stroke={isSel ? '#F8FAFC' : color}
                   strokeWidth={isSel ? 2.4 : 1.8}
                 />
                 <circle r="4" fill={color} />
@@ -436,58 +447,58 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </svg>
 
         {/* Map Legend Overlay */}
-        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800/90 bg-[#060911]/90 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-line bg-rail/90 px-3 py-2 text-[11px] text-muted backdrop-blur-sm">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            <span className="h-2 w-2 rounded-full bg-ok" />
             Available (Verified)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-400" />
+            <span className="h-2 w-2 rounded-full bg-info" />
             Busy / En Route
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+            <span className="h-2 w-2 rounded-full bg-danger" />
             GPS Anomaly / Critical
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-sky-400 bg-sky-950" />
+            <span className="inline-block h-2 w-2 rounded-[2px] border border-accent bg-surface" />
             Hospital Hub
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rotate-45 border border-cyan-300 bg-slate-900" />
+            <span className="inline-block h-2 w-2 rotate-45 border border-accent bg-surface" />
             Emergency
           </span>
         </div>
 
         {/* Click Inspector Overlay */}
         {selectedDetails && (
-          <div className="animate-enter absolute right-3 top-3 z-10 w-72 rounded-lg border border-slate-700/90 bg-[#0B111E]/95 p-3 shadow-xl backdrop-blur-md">
+          <div className="animate-enter absolute right-3 top-3 z-10 w-72 rounded-[12px] border border-line-strong bg-surface/95 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-md">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 {selected?.kind === 'ambulance' && (
-                  <AmbulanceIcon className="h-4 w-4 shrink-0 text-cyan-400" />
+                  <AmbulanceIcon className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.8} />
                 )}
                 {selected?.kind === 'hospital' && (
-                  <Building2 className="h-4 w-4 shrink-0 text-sky-400" />
+                  <Building2 className="h-4 w-4 shrink-0 text-info" strokeWidth={1.8} />
                 )}
                 {selected?.kind === 'emergency' && (
-                  <Navigation className="h-4 w-4 shrink-0 text-amber-400" />
+                  <Navigation className="h-4 w-4 shrink-0 text-warn" strokeWidth={1.8} />
                 )}
-                <p className="text-xs font-semibold text-slate-100">{selectedDetails.title}</p>
+                <p className="text-xs font-semibold text-ink">{selectedDetails.title}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="text-xs text-slate-400 hover:text-slate-200"
+                className="rounded p-0.5 text-muted transition-colors hover:bg-elevated hover:text-ink"
                 aria-label="Close map inspector"
               >
-                ✕
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
-            <p className="mt-1 text-xs text-slate-300">{selectedDetails.subtitle}</p>
+            <p className="mt-1.5 text-xs text-muted">{selectedDetails.subtitle}</p>
             <p
               className={`mt-1.5 text-[11px] leading-relaxed ${
-                selectedDetails.tone === 'critical' ? 'text-red-300' : 'text-cyan-300/90'
+                selectedDetails.tone === 'critical' ? 'text-danger' : 'text-accent'
               }`}
             >
               {selectedDetails.meta}
@@ -499,7 +510,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
                   setSelectedCaseId(selectedDetails.caseId!);
                   setActiveSection('emergency-management');
                 }}
-                className="mt-2 inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-1 text-[11px] font-medium text-cyan-300 hover:bg-cyan-500/20"
+                className="mt-2.5 inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[11px] font-medium text-accent transition-colors hover:bg-accent/20"
               >
                 Inspect in Emergency Management →
               </button>
@@ -510,18 +521,18 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       {/* Anomaly Ribbon */}
       {ambulances.some((a) => a.gpsScore < 70) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-red-500/25 bg-red-950/20 px-4 py-2 text-xs text-red-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-danger/25 bg-danger/10 px-4 py-2.5 text-xs text-danger">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-400" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger" strokeWidth={1.8} />
             <span>
-              <strong>GPS Anomaly Guard Active:</strong> Ghost ping on{' '}
-              <span className="font-mono-tech text-red-300">AMB-108-03</span> (Saidapet vs actual Tambaram, 4.3 km drift) is visually isolated from dispatch.
+              <strong>GPS anomaly guard active:</strong> Ghost ping on{' '}
+              <span className="font-mono-tech text-danger">AMB-108-03</span> (Saidapet vs actual Tambaram, 4.3 km drift) is visually isolated from dispatch.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setActiveSection('system-alerts')}
-            className="font-medium text-red-300 underline decoration-red-400/50 underline-offset-2 hover:text-red-200"
+            className="font-medium text-danger underline decoration-danger/50 underline-offset-2 hover:text-danger/80"
           >
             View Telemetry Alerts
           </button>

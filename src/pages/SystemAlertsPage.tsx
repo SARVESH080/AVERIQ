@@ -1,6 +1,13 @@
 import React from 'react';
 import { AlertTriangle, Check, ShieldAlert } from 'lucide-react';
+import { Button, PageIntro, Panel, Pill, Tone } from '../components/ui';
 import { useAveriq } from '../context/AveriqContext';
+
+function severityTone(severity: string): Tone {
+  if (severity === 'critical') return 'danger';
+  if (severity === 'warning') return 'warn';
+  return 'accent';
+}
 
 export const SystemAlertsPage: React.FC = () => {
   const { alerts, acknowledgeAlert, setActiveSection } = useAveriq();
@@ -8,69 +15,57 @@ export const SystemAlertsPage: React.FC = () => {
   const openCount = alerts.filter((a) => !a.acknowledged).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-[#0B111E] px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <ShieldAlert className="h-5 w-5 text-red-400" />
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-100 sm:text-lg">
-              System Alerts &amp; GPS Telemetry Anomalies
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Automated watchdogs monitoring stale GPS pings, coordinate drift, unit delays, and multi-emergency contention.
-            </p>
-          </div>
-        </div>
-        <span className="rounded border border-red-500/35 bg-red-500/15 px-3 py-1 font-mono-tech text-xs font-semibold text-red-300">
-          {openCount} Unacknowledged
-        </span>
-      </div>
+    <div className="space-y-5">
+      <PageIntro
+        eyebrow="Watchdogs"
+        title="System Alerts & Telemetry Anomalies"
+        description="Automated watchdogs monitoring stale GPS pings, coordinate drift, unit delays and multi-emergency contention."
+        icon={ShieldAlert}
+        actions={
+          <Pill tone={openCount > 0 ? 'danger' : 'ok'} dot>
+            {openCount} unacknowledged
+          </Pill>
+        }
+      />
 
       <div className="space-y-3">
         {alerts.map((alert) => {
-          const borderStyle =
-            alert.severity === 'critical'
-              ? 'border-red-500/40 bg-red-950/15'
-              : alert.severity === 'warning'
-              ? 'border-amber-500/35 bg-amber-950/15'
-              : 'border-slate-800 bg-[#0B111E]';
-
+          const tone = severityTone(alert.severity);
           return (
-            <div
+            <Panel
               key={alert.id}
-              className={`rounded-xl border p-4 transition ${borderStyle} ${
-                alert.acknowledged ? 'opacity-70' : ''
-              }`}
+              className={`p-4 transition-opacity ${alert.acknowledged ? 'opacity-60' : ''}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle
-                      className={`h-4 w-4 ${
-                        alert.severity === 'critical'
-                          ? 'text-red-400'
-                          : alert.severity === 'warning'
-                          ? 'text-amber-400'
-                          : 'text-cyan-400'
-                      }`}
-                    />
-                    <span className="rounded border border-slate-700 bg-[#060911] px-2 py-0.5 text-[11px] font-medium text-slate-300">
-                      {alert.type}
-                    </span>
-                    <span className="font-mono-tech text-xs text-cyan-300">
-                      {alert.unitOrEntityId}
-                    </span>
-                    <span className="font-mono-tech text-[11px] text-slate-500">
-                      {alert.timestamp}
-                    </span>
+                <div className="flex min-w-0 items-start gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border ${
+                      tone === 'danger'
+                        ? 'border-danger/25 bg-danger/10 text-danger'
+                        : tone === 'warn'
+                        ? 'border-warn/25 bg-warn/10 text-warn'
+                        : 'border-accent/25 bg-accent/10 text-accent'
+                    }`}
+                  >
+                    <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Pill tone={tone}>{alert.type}</Pill>
+                      <span className="font-mono-tech text-[11.5px] font-medium text-accent">
+                        {alert.unitOrEntityId}
+                      </span>
+                      <span className="font-mono-tech text-[11px] text-faint">{alert.timestamp}</span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-ink">{alert.title}</h3>
+                    <p className="max-w-3xl text-xs leading-relaxed text-muted">{alert.description}</p>
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-100">{alert.title}</h3>
-                  <p className="text-xs leading-relaxed text-slate-300">{alert.description}</p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() =>
                       setActiveSection(
                         alert.type === 'Hospital Capacity'
@@ -80,29 +75,33 @@ export const SystemAlertsPage: React.FC = () => {
                           : 'ambulance-fleet'
                       )
                     }
-                    className="rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
                   >
                     Inspect
-                  </button>
+                  </Button>
                   {!alert.acknowledged ? (
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={Check}
                       onClick={() => acknowledgeAlert(alert.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
                     >
-                      <Check className="h-3.5 w-3.5" />
                       Acknowledge
-                    </button>
+                    </Button>
                   ) : (
-                    <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                    <Pill tone="ok" dot>
                       Acknowledged
-                    </span>
+                    </Pill>
                   )}
                 </div>
               </div>
-            </div>
+            </Panel>
           );
         })}
+        {alerts.length === 0 && (
+          <Panel className="px-5 py-10 text-center text-xs text-muted">
+            No active system alerts. Watchdogs are monitoring all telemetry feeds.
+          </Panel>
+        )}
       </div>
     </div>
   );

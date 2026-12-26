@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { History, Search, UserCheck } from 'lucide-react';
 import { DecisionJournal } from '../components/DecisionJournal';
-import { Panel, PanelHeader, Pill } from '../components/ui';
+import { PageIntro, Panel, PanelHeader, Pill } from '../components/ui';
 import { useAveriq } from '../context/AveriqContext';
 import { LogCategory } from '../types/averiq';
 
@@ -42,43 +42,42 @@ export const DispatchHistoryPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-[#0B111E] px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <History className="h-5 w-5 text-cyan-400" />
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-100 sm:text-lg">
-              Dispatch History &amp; Chronological Activity Logs
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Immutable decision audit trail spanning registrations, AI evaluations, GPS alerts, approvals, and reassignments.
-            </p>
+    <div className="space-y-5">
+      <PageIntro
+        eyebrow="Audit trail"
+        title="Activity Logs & Decision History"
+        description="Immutable audit trail spanning registrations, AI evaluations, GPS alerts, approvals and reassignments."
+        icon={History}
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+              strokeWidth={1.8}
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search ID, ambulance, log..."
+              aria-label="Search activity logs"
+              className="h-9 w-full rounded-[10px] border border-line bg-surface pl-9 pr-3 text-[13px] text-ink placeholder:text-faint focus:border-accent/50 focus:outline-none"
+            />
           </div>
-        </div>
-
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search ID, ambulance, log..."
-            className="w-full rounded-lg border border-slate-700/80 bg-[#060911] py-2 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-          />
-        </div>
-      </div>
+        }
+      />
 
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setSelectedCategory(cat)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+            aria-pressed={selectedCategory === cat}
+            className={`h-8 rounded-[10px] border px-3 text-xs font-medium transition-colors ${
               selectedCategory === cat
-                ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
-                : 'border-slate-800 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+                ? 'border-accent/40 bg-accent/10 text-accent'
+                : 'border-line bg-elevated text-muted hover:text-ink'
             }`}
           >
             {cat}
@@ -100,46 +99,46 @@ export const DispatchHistoryPage: React.FC = () => {
       </Panel>
 
       {/* Chronological Activity Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-[#0B111E]">
+      <Panel className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-[#070B14] text-[11px] uppercase tracking-wider text-slate-400">
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Emergency ID</th>
-                <th className="px-4 py-3">Actor</th>
-                <th className="px-4 py-3">Event &amp; Audit Details</th>
+              <tr className="border-b border-line bg-rail text-[10.5px] uppercase tracking-[0.08em] text-faint">
+                <th className="px-5 py-3 font-medium">Timestamp</th>
+                <th className="px-4 py-3 font-medium">Category</th>
+                <th className="px-4 py-3 font-medium">Emergency ID</th>
+                <th className="px-4 py-3 font-medium">Actor</th>
+                <th className="px-5 py-3 font-medium">Event &amp; audit details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-line">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-[#10192B]/60">
-                  <td className="whitespace-nowrap px-4 py-3 font-mono-tech text-slate-400">
+                <tr key={log.id} className="transition-colors hover:bg-elevated/40">
+                  <td className="whitespace-nowrap px-5 py-3.5 font-mono-tech text-muted">
                     {log.timestamp}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3.5">
                     <span
-                      className={`inline-block rounded border px-2 py-0.5 text-[11px] font-medium ${
+                      className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                         badgeTone[log.severity]
                       }`}
                     >
                       {log.category}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono-tech text-cyan-300">
+                  <td className="whitespace-nowrap px-4 py-3.5 font-mono-tech text-accent">
                     {log.emergencyId ?? 'FLEET-SYS'}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-300">{log.actor}</td>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-100">{log.title}</div>
-                    <div className="mt-0.5 leading-relaxed text-slate-400">{log.details}</div>
+                  <td className="whitespace-nowrap px-4 py-3.5 text-muted">{log.actor}</td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-medium text-ink">{log.title}</div>
+                    <div className="mt-0.5 leading-relaxed text-muted">{log.details}</div>
                   </td>
                 </tr>
               ))}
               {filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={5} className="px-4 py-10 text-center text-muted">
                     No activity log entries match the current filter.
                   </td>
                 </tr>
@@ -147,7 +146,7 @@ export const DispatchHistoryPage: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </Panel>
     </div>
   );
 };

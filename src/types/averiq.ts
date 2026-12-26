@@ -10,7 +10,8 @@ export type NavSection =
   | 'gps-trust'
   | 'agent-monitoring'
   | 'dispatch-history'
-  | 'system-alerts';
+  | 'system-alerts'
+  | 'analytics';
 
 export const MARKETING_SECTIONS: NavSection[] = ['home', 'how-it-works', 'impact'];
 
