@@ -14,7 +14,7 @@ export const BrandMark: React.FC<{ className?: string }> = ({ className = 'h-5 w
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
-      opacity="0.72"
+      opacity="0.85"
     />
   </svg>
 );
@@ -26,7 +26,7 @@ export const BrandLockup: React.FC<{
 }> = ({ subtitle = 'Advanced Emergency Intelligence', className = '', compact = false }) => (
   <span className={`flex items-center gap-2.5 ${className}`}>
     <span
-      className={`flex shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent ${
+      className={`flex shrink-0 items-center justify-center rounded-[10px] bg-accent text-accent-foreground shadow-xs ${
         compact ? 'h-8 w-8' : 'h-9 w-9'
       }`}
     >

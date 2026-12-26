@@ -1,54 +1,27 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  AlertTriangle,
   Ambulance,
   ArrowRight,
-  BarChart3,
-  Bot,
-  BrainCircuit,
+  ChartNoAxesCombined,
   Clock,
   GitBranch,
-  HeartPulse,
-  Hospital,
   Navigation,
   PlusCircle,
-  Satellite,
   Siren,
-  Timer,
   UserCheck,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { AmbulanceStatusBadge, GpsTrustMeter, PriorityBadge } from '../components/Badges';
 import { BarList, ColumnChart, DonutChart } from '../components/Charts';
 import { TacticalMap } from '../components/TacticalMap';
-import { Button, Meter, Panel, PanelHeader, Pill, StatCard, Tone } from '../components/ui';
+import { Button, Panel, PanelHeader, Pill, StatCard, Tone } from '../components/ui';
+import { EmergencyTable } from '../components/overview/EmergencyTable';
+import { FleetStatusModule } from '../components/overview/FleetStatusModule';
+import { GpsTrustModule } from '../components/overview/GpsTrustModule';
+import { AgentActivityModule } from '../components/overview/AgentActivityModule';
+import { HospitalAvailabilityModule } from '../components/overview/HospitalAvailabilityModule';
 import { useAveriq } from '../context/AveriqContext';
-import { AgentMonitorMetric } from '../types/averiq';
 
 const ACTIVE_STATUSES = ['Awaiting Approval', 'Active Dispatch', 'Reassignment Pending'];
-
-const AGENT_ICON: Record<AgentMonitorMetric['id'], LucideIcon> = {
-  'agent-01': BrainCircuit,
-  'agent-02': Navigation,
-  'agent-03': Hospital,
-};
-
-const AGENT_STATUS_TONE: Record<AgentMonitorMetric['status'], Tone> = {
-  Standby: 'neutral',
-  Processing: 'accent',
-  'Active Verification': 'ok',
-  Reassigning: 'warn',
-};
-
-const STATUS_ORDER = { Delayed: 0, Busy: 1, Available: 2 } as const;
-
-function statusTone(status: string): Tone {
-  if (status === 'Active Dispatch') return 'ok';
-  if (status === 'Awaiting Approval' || status === 'Reassignment Pending') return 'warn';
-  if (status === 'Rejected') return 'danger';
-  return 'neutral';
-}
 
 function decisionTone(action: string): Tone {
   if (action === 'Approved' || action === 'Reassignment Approved') return 'ok';
@@ -64,12 +37,12 @@ export const OverviewPage: React.FC = () => {
     cases,
     dispatcherDecisions,
     priorityCounts,
-    agentMetrics,
     setActiveSection,
-    setSelectedCaseId,
     simulateSecondEmergency,
     simulateAmbulanceDelay,
   } = useAveriq();
+
+  const [focusedCaseId, setFocusedCaseId] = useState<string | null>(null);
 
   const activeCases = useMemo(
     () => cases.filter((c) => ACTIVE_STATUSES.includes(c.lifecycleStatus)),
@@ -82,10 +55,10 @@ export const OverviewPage: React.FC = () => {
   const delayedCount = ambulances.filter((a) => a.status === 'Delayed').length;
   const quarantined = ambulances.filter((a) => a.gpsScore < 70);
   const hospitalsAvailable = hospitals.filter((h) => h.availableBeds > 0).length;
-  const totalIcuFree = hospitals.reduce((sum, h) => sum + h.availableIcuBeds, 0);
   const pendingReview = cases.filter(
     (c) => c.lifecycleStatus === 'Awaiting Approval' || c.lifecycleStatus === 'Reassignment Pending'
   ).length;
+  const criticalActive = activeCases.filter((c) => c.priority === 'Critical').length;
 
   const avgTrust = Math.round(
     ambulances.reduce((sum, a) => sum + a.gpsScore, 0) / Math.max(1, ambulances.length)
@@ -123,15 +96,6 @@ export const OverviewPage: React.FC = () => {
     }));
   }, [ambulances]);
 
-  const gpsStatusCounts = useMemo(
-    () => ({
-      verified: ambulances.filter((a) => a.gpsStatus === 'Verified').length,
-      drift: ambulances.filter((a) => a.gpsStatus === 'Coordinate Drift').length,
-      stale: ambulances.filter((a) => a.gpsStatus === 'Stale Telemetry').length,
-    }),
-    [ambulances]
-  );
-
   const priorityChart = useMemo(
     () => [
       { label: 'Critical', value: priorityCounts.Critical, tone: 'danger' as Tone },
@@ -162,33 +126,27 @@ export const OverviewPage: React.FC = () => {
     [activeCases]
   );
 
-  const fleetOrdered = useMemo(
-    () => [...ambulances].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]),
-    [ambulances]
-  );
-
-  const hospitalsOrdered = useMemo(
-    () => [...hospitals].sort((a, b) => b.availableBeds - a.availableBeds),
-    [hospitals]
-  );
-
-  const openCase = (caseId: string) => {
-    setSelectedCaseId(caseId);
-    setActiveSection('emergency-management');
-  };
-
   return (
-    <div className="space-y-5">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-line bg-surface">
-            <Activity className="h-3.5 w-3.5 text-accent" strokeWidth={1.8} />
-          </span>
-          <span>Sector Chennai · 108 EMS · Shift B</span>
-          <Pill tone="warn">Simulation data</Pill>
+    <div className="space-y-6">
+      {/* Page heading */}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <Activity className="h-3.5 w-3.5" strokeWidth={1.8} />
+            Chennai sector · 108 EMS · Shift B
+          </div>
+          <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-ink sm:text-[30px]">
+            Emergency Operations
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Monitor emergencies, coordinate ambulance resources and manage response decisions in real
+            time.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Pill tone="warn" className="mr-1">
+            Simulation data
+          </Pill>
           <Button
             variant="primary"
             size="md"
@@ -220,19 +178,19 @@ export const OverviewPage: React.FC = () => {
             Inject delay
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* Metric cards */}
+      {/* KPI row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Active Emergencies"
           value={activeCases.length}
           icon={Siren}
-          tone={pendingReview > 0 ? 'warn' : 'accent'}
+          tone="danger"
           hint={
             pendingReview > 0
-              ? `${pendingReview} awaiting dispatcher approval`
-              : `${priorityCounts.Critical} critical this shift`
+              ? `${pendingReview} awaiting dispatcher approval · ${criticalActive} critical`
+              : `${criticalActive} critical · ${activeCases.length - criticalActive} other open`
           }
         />
         <StatCard
@@ -240,7 +198,7 @@ export const OverviewPage: React.FC = () => {
           value={availableVerified.length}
           unit={`of ${ambulances.length}`}
           icon={Ambulance}
-          tone="ok"
+          tone="accent"
           hint={`${availableAll.length} available · ${quarantined.length} GPS quarantined`}
           onClick={() => setActiveSection('ambulance-fleet')}
         />
@@ -256,211 +214,22 @@ export const OverviewPage: React.FC = () => {
           label="Average Predicted ETA"
           value={avgEta ?? '—'}
           unit={avgEta !== null ? 'min' : undefined}
-          icon={Timer}
-          tone="accent"
+          icon={Clock}
+          tone="ok"
           hint={`Across ${activeCases.length} active response${activeCases.length === 1 ? '' : 's'}`}
         />
       </div>
 
-      {/* Main grid: primary column + operational rail */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Two-column dashboard */}
+      <div className="grid grid-cols-1 gap-5 min-[1380px]:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_372px]">
         <div className="min-w-0 space-y-5">
-          <TacticalMap />
+          <EmergencyTable focusedCaseId={focusedCaseId} onFocusCase={setFocusedCaseId} />
 
-          <Panel className="overflow-hidden">
-            <PanelHeader
-              title="Live emergency monitoring"
-              description="Every open incident with priority, assignment status, predicted ETA and receiving hospital."
-              icon={Siren}
-              action={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={ArrowRight}
-                  onClick={() => setActiveSection('emergency-management')}
-                >
-                  Open queue
-                </Button>
-              }
-            />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-line bg-rail text-[10.5px] uppercase tracking-[0.08em] text-faint">
-                    <th className="px-5 py-3 font-medium">Emergency</th>
-                    <th className="px-3 py-3 font-medium">Priority</th>
-                    <th className="px-3 py-3 font-medium">Ambulance</th>
-                    <th className="px-3 py-3 font-medium">ETA</th>
-                    <th className="px-3 py-3 font-medium">Hospital</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {activeCases.map((c) => {
-                    const unitId = c.assignedAmbulanceId || c.allocation.recommendedAmbulanceId;
-                    const unit = ambulances.find((a) => a.id === unitId);
-                    const candidate = c.allocation.candidates.find(
-                      (cand) => cand.ambulanceId === unitId
-                    );
-                    const eta = candidate?.etaMinutes ?? c.allocation.estimatedArrivalMinutes;
-                    const hosp = hospitals.find(
-                      (h) => h.id === (c.assignedHospitalId || c.hospitalMatch.recommendedHospitalId)
-                    );
-                    return (
-                      <tr key={c.id} className="transition-colors hover:bg-elevated/40">
-                        <td className="max-w-[220px] px-5 py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => openCase(c.id)}
-                            className="rounded font-mono-tech text-[12px] font-semibold text-ink underline-offset-2 transition-colors hover:text-accent hover:underline"
-                            aria-label={`Open ${c.id} in Emergency Monitoring`}
-                          >
-                            {c.id}
-                          </button>
-                          <div className="mt-0.5 text-[11px] text-muted">
-                            {c.emergencyType} · {c.patientCount} pt
-                            {c.patientCount > 1 ? 's' : ''}
-                          </div>
-                          <div className="truncate text-[11px] text-faint" title={c.location}>
-                            {c.location}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3.5">
-                          <PriorityBadge priority={c.priority} />
-                          <div className="mt-1 font-mono-tech text-[11px] text-faint">
-                            {c.assessment.severityScore}/10
-                          </div>
-                        </td>
-                        <td className="px-3 py-3.5">
-                          <div className="font-mono-tech font-semibold text-ink">{unitId}</div>
-                          <div className="mt-0.5 text-[11px] text-muted">
-                            {unit?.unitTier ?? '—'} ·{' '}
-                            {c.assignedAmbulanceId ? 'assigned' : 'recommended'}
-                          </div>
-                          {c.isMultiEmergencyConflict && (
-                            <Pill tone="warn" className="mt-1.5">
-                              Contention resolved
-                            </Pill>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3.5 font-mono-tech text-ink">
-                          {eta} min
-                          {c.lifecycleStatus === 'Reassignment Pending' && (
-                            <div className="text-[11px] text-warn">
-                              {c.reassignmentProposal?.newEtaMinutes ?? eta} min proposed
-                            </div>
-                          )}
-                        </td>
-                        <td className="max-w-[160px] px-3 py-3.5">
-                          <div className="truncate font-medium text-ink" title={hosp?.name}>
-                            {hosp?.shortName ?? c.hospitalMatch.recommendedHospitalName}
-                          </div>
-                          <div className="text-[11px] text-faint">{hosp?.capabilityTier ?? ''}</div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <Pill tone={statusTone(c.lifecycleStatus)} dot>
-                            {c.lifecycleStatus}
-                          </Pill>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {activeCases.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-12 text-center text-muted">
-                        No open emergencies. Register an emergency to start the three-agent pipeline.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
+          <TacticalMap focusEmergencyId={focusedCaseId} />
 
-          {/* Operational analytics */}
-          <section aria-label="Operational analytics" className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-                <BarChart3 className="h-4 w-4 text-accent" strokeWidth={1.8} />
-                Operational analytics
-              </h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={ArrowRight}
-                onClick={() => setActiveSection('analytics')}
-              >
-                Open analytics
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Panel className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[13.5px] font-semibold text-ink">Emergency priority mix</h3>
-                    <p className="mt-0.5 text-xs text-muted">Registered incidents this shift</p>
-                  </div>
-                  <Pill tone="neutral">{priorityChart.reduce((s, d) => s + d.value, 0)} total</Pill>
-                </div>
-                <ColumnChart data={priorityChart} className="mt-5" />
-              </Panel>
-
-              <Panel className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[13.5px] font-semibold text-ink">Ambulance utilisation</h3>
-                    <p className="mt-0.5 text-xs text-muted">Fleet status across {ambulances.length} units</p>
-                  </div>
-                </div>
-                <DonutChart
-                  className="mt-5"
-                  centerValue={`${readyPct}%`}
-                  centerLabel="ready"
-                  data={[
-                    { label: 'Available', value: availableAll.length, tone: 'ok' },
-                    { label: 'Assigned', value: assignedCount, tone: 'info' },
-                    { label: 'Delayed', value: delayedCount, tone: 'warn' },
-                  ]}
-                />
-              </Panel>
-
-              <Panel className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[13.5px] font-semibold text-ink">GPS reliability distribution</h3>
-                    <p className="mt-0.5 text-xs text-muted">Units by GPS trust score band</p>
-                  </div>
-                  <Pill tone={quarantined.length > 0 ? 'danger' : 'ok'}>
-                    avg {avgTrust}%
-                  </Pill>
-                </div>
-                <BarList data={gpsBuckets} className="mt-5" />
-              </Panel>
-
-              <Panel className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[13.5px] font-semibold text-ink">Response time analytics</h3>
-                    <p className="mt-0.5 text-xs text-muted">Predicted ETA per active emergency</p>
-                  </div>
-                  {avgEta !== null && <Pill tone="accent">avg {avgEta} min</Pill>}
-                </div>
-                {responseTimeChart.length > 0 ? (
-                  <BarList data={responseTimeChart} className="mt-5" />
-                ) : (
-                  <p className="mt-5 rounded-[10px] border border-dashed border-line px-4 py-6 text-center text-xs text-muted">
-                    Register an emergency to populate response time analytics.
-                  </p>
-                )}
-              </Panel>
-            </div>
-          </section>
-
-          {/* Recent dispatch activity */}
           <Panel>
             <PanelHeader
-              title="Recent dispatch activity"
+              title="Recent dispatcher activity"
               description="Approve, override and reject actions recorded against AI recommendations."
               icon={UserCheck}
               action={
@@ -482,21 +251,21 @@ export const OverviewPage: React.FC = () => {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono-tech text-[12px] font-semibold text-accent">
+                      <span className="font-mono text-[12px] font-semibold text-accent-ink">
                         {d.emergencyId}
                       </span>
                       <Pill tone={decisionTone(d.action)} dot>
                         {d.action}
                       </Pill>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{d.summary}</p>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{d.summary}</p>
                     {d.reason && (
                       <p className="mt-1 text-[11px] leading-relaxed text-faint">
                         Reason: {d.reason}
                       </p>
                     )}
                   </div>
-                  <div className="flex shrink-0 items-center gap-2 font-mono-tech text-[11px] text-faint">
+                  <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-faint">
                     <Clock className="h-3.5 w-3.5" strokeWidth={1.8} />
                     {d.timestamp}
                   </div>
@@ -511,257 +280,112 @@ export const OverviewPage: React.FC = () => {
           </Panel>
         </div>
 
-        {/* Right rail */}
-        <aside className="min-w-0 space-y-5" aria-label="Operational status">
-          {/* Live fleet status */}
-          <Panel>
-            <PanelHeader
-              title="Live fleet status"
-              icon={Ambulance}
-              action={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={ArrowRight}
-                  onClick={() => setActiveSection('ambulance-fleet')}
-                >
-                  Fleet
-                </Button>
-              }
-            />
-            <div className="p-4">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-[10px] border border-line bg-rail px-2 py-3">
-                  <div className="font-mono-tech text-lg font-semibold text-ok">
-                    {availableAll.length}
-                  </div>
-                  <div className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-faint">
-                    Available
-                  </div>
-                </div>
-                <div className="rounded-[10px] border border-line bg-rail px-2 py-3">
-                  <div className="font-mono-tech text-lg font-semibold text-info">{assignedCount}</div>
-                  <div className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-faint">
-                    Assigned
-                  </div>
-                </div>
-                <div className="rounded-[10px] border border-line bg-rail px-2 py-3">
-                  <div
-                    className={`font-mono-tech text-lg font-semibold ${
-                      delayedCount > 0 ? 'text-warn' : 'text-muted'
-                    }`}
-                  >
-                    {delayedCount}
-                  </div>
-                  <div className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-faint">
-                    Delayed
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <div className="flex items-center justify-between text-[11px] text-muted">
-                  <span>Verified readiness</span>
-                  <span className="font-mono-tech text-ink">
-                    {availableVerified.length}/{ambulances.length}
-                  </span>
-                </div>
-                <Meter value={readyPct} tone="ok" className="mt-2" />
-              </div>
-
-              <div className="mt-4 divide-y divide-line border-t border-line">
-                {fleetOrdered.slice(0, 4).map((a) => (
-                  <div key={a.id} className="flex items-center justify-between gap-2 py-2">
-                    <div className="min-w-0">
-                      <div className="font-mono-tech text-[11.5px] font-semibold text-ink">{a.id}</div>
-                      <div className="truncate text-[11px] text-faint">{a.unitTier}</div>
-                    </div>
-                    <AmbulanceStatusBadge status={a.status} gpsStatus={a.gpsStatus} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Panel>
-
-          {/* GPS reliability overview */}
-          <Panel>
-            <PanelHeader
-              title="GPS reliability overview"
-              icon={Satellite}
-              action={
-                <Pill tone={quarantined.length > 0 ? 'danger' : 'ok'} dot>
-                  {quarantined.length} flagged
-                </Pill>
-              }
-            />
-            <div className="p-4">
-              <div className="flex items-baseline gap-2">
-                <span className="text-[26px] font-semibold leading-none tracking-tight text-ink tabular-nums">
-                  {avgTrust}%
-                </span>
-                <span className="text-xs text-muted">network average trust</span>
-              </div>
-              <Meter
-                value={avgTrust}
-                tone={avgTrust >= 85 ? 'ok' : avgTrust >= 70 ? 'accent' : 'warn'}
-                className="mt-2.5"
-              />
-
-              <div className="mt-4 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-muted">
-                    <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-                    Verified feeds
-                  </span>
-                  <span className="font-mono-tech font-semibold text-ink">
-                    {gpsStatusCounts.verified}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-muted">
-                    <span className="h-1.5 w-1.5 rounded-full bg-warn" />
-                    Coordinate drift
-                  </span>
-                  <span className="font-mono-tech font-semibold text-ink">
-                    {gpsStatusCounts.drift}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-muted">
-                    <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-                    Stale telemetry
-                  </span>
-                  <span className="font-mono-tech font-semibold text-ink">
-                    {gpsStatusCounts.stale}
-                  </span>
-                </div>
-              </div>
-
-              {quarantined.length > 0 && (
-                <div className="mt-4 space-y-2 border-t border-line pt-3">
-                  <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">
-                    <AlertTriangle className="h-3.5 w-3.5 text-danger" strokeWidth={1.8} />
-                    Quarantined units
-                  </div>
-                  {quarantined.slice(0, 2).map((a) => (
-                    <div key={a.id} className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[11.5px] text-ink">{a.id}</span>
-                      <GpsTrustMeter score={a.gpsScore} gpsStatus={a.gpsStatus} compact />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={ArrowRight}
-                className="mt-3 w-full"
-                onClick={() => setActiveSection('gps-trust')}
-              >
-                GPS tracking
-              </Button>
-            </div>
-          </Panel>
-
-          {/* AI agent activity */}
-          <Panel>
-            <PanelHeader
-              title="AI agent activity"
-              icon={Bot}
-              action={
-                <Pill tone="ok" dot>
-                  3 online
-                </Pill>
-              }
-            />
-            <div className="divide-y divide-line">
-              {agentMetrics.map((m) => {
-                const Icon = AGENT_ICON[m.id];
-                return (
-                  <div key={m.id} className="px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-line bg-rail text-accent">
-                        <Icon className="h-4 w-4" strokeWidth={1.8} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-ink">{m.name}</span>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-faint">
-                          <Pill tone={AGENT_STATUS_TONE[m.status]} dot>
-                            {m.status}
-                          </Pill>
-                          <span className="font-mono-tech">{m.tasksProcessed} tasks</span>
-                          <span className="font-mono-tech">· {m.avgLatencyMs}ms avg</span>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-muted">
-                      {m.latestDecision}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="border-t border-line px-4 py-2.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={ArrowRight}
-                className="w-full"
-                onClick={() => setActiveSection('agent-monitoring')}
-              >
-                Agent monitoring
-              </Button>
-            </div>
-          </Panel>
-
-          {/* Hospital availability */}
-          <Panel>
-            <PanelHeader
-              title="Hospital availability"
-              icon={HeartPulse}
-              action={
-                <Pill tone={hospitalsAvailable === hospitals.length ? 'ok' : 'warn'}>
-                  {hospitalsAvailable}/{hospitals.length} open
-                </Pill>
-              }
-            />
-            <div className="divide-y divide-line">
-              {hospitalsOrdered.slice(0, 4).map((h) => {
-                const pct = Math.round((h.availableBeds / Math.max(1, h.totalBeds)) * 100);
-                const tone: Tone = pct >= 30 ? 'ok' : pct >= 15 ? 'warn' : 'danger';
-                return (
-                  <div key={h.id} className="px-4 py-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-medium text-ink" title={h.name}>
-                        {h.shortName}
-                      </span>
-                      <span className="shrink-0 font-mono-tech text-[11px] text-muted">
-                        {h.availableBeds}/{h.totalBeds} beds
-                      </span>
-                    </div>
-                    <Meter value={pct} tone={tone} className="mt-2" />
-                    <div className="mt-1.5 text-[11px] text-faint">
-                      {h.availableIcuBeds} ICU free · {h.district}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
-              <span className="font-mono-tech text-[10.5px] text-faint">{totalIcuFree} ICU beds open</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={ArrowRight}
-                onClick={() => setActiveSection('hospital-network')}
-              >
-                Network
-              </Button>
-            </div>
-          </Panel>
+        {/* Operational rail */}
+        <aside
+          className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 min-[1380px]:block min-[1380px]:space-y-5"
+          aria-label="Operational status"
+        >
+          <FleetStatusModule />
+          <GpsTrustModule />
+          <AgentActivityModule />
+          <HospitalAvailabilityModule />
         </aside>
       </div>
+
+      {/* Operational analytics */}
+      <section aria-label="Operational analytics" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-[17px] font-semibold text-ink">
+              <ChartNoAxesCombined className="h-[18px] w-[18px] text-accent" strokeWidth={1.8} />
+              Operational analytics
+            </h2>
+            <p className="mt-1 text-[13px] text-muted">
+              Live distribution of priority mix, fleet utilisation, GPS reliability and predicted ETA.
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={ArrowRight}
+            onClick={() => setActiveSection('analytics')}
+          >
+            Performance analytics
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Panel className="p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-[15px] font-semibold leading-6 text-ink">Emergency priority mix</h3>
+                <p className="mt-0.5 text-[13px] text-muted">Registered incidents this shift</p>
+              </div>
+              <Pill tone="neutral">{priorityChart.reduce((s, d) => s + d.value, 0)} total</Pill>
+            </div>
+            <ColumnChart data={priorityChart} className="mt-5" />
+          </Panel>
+
+          <Panel className="p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-[15px] font-semibold leading-6 text-ink">Ambulance utilisation</h3>
+                <p className="mt-0.5 text-[13px] text-muted">
+                  Fleet status across {ambulances.length} units
+                </p>
+              </div>
+            </div>
+            <DonutChart
+              className="mt-5"
+              centerValue={`${readyPct}%`}
+              centerLabel="ready"
+              data={[
+                { label: 'Available', value: availableAll.length, tone: 'ok' },
+                { label: 'Assigned', value: assignedCount, tone: 'info' },
+                { label: 'Delayed', value: delayedCount, tone: 'warn' },
+              ]}
+            />
+          </Panel>
+
+          <Panel className="p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-[15px] font-semibold leading-6 text-ink">
+                  GPS reliability distribution
+                </h3>
+                <p className="mt-0.5 text-[13px] text-muted">Units by GPS trust score band</p>
+              </div>
+              <Pill tone={quarantined.length > 0 ? 'danger' : 'ok'}>avg {avgTrust}%</Pill>
+            </div>
+            <BarList data={gpsBuckets} className="mt-5" />
+          </Panel>
+
+          <Panel className="p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-[15px] font-semibold leading-6 text-ink">Response time analytics</h3>
+                <p className="mt-0.5 text-[13px] text-muted">Predicted ETA per active emergency</p>
+              </div>
+              {avgEta !== null && <Pill tone="accent">avg {avgEta} min</Pill>}
+            </div>
+            {responseTimeChart.length > 0 ? (
+              <BarList data={responseTimeChart} className="mt-5" />
+            ) : (
+              <p className="mt-5 rounded-[10px] border border-dashed border-line bg-rail px-4 py-6 text-center text-xs text-muted">
+                Register an emergency to populate response time analytics.
+              </p>
+            )}
+          </Panel>
+        </div>
+
+        <p className="text-[11px] leading-relaxed text-faint">
+          {hospitalsAvailable === hospitals.length
+            ? `All ${hospitals.length} hospitals report open beds. `
+            : `${hospitals.length - hospitalsAvailable} of ${hospitals.length} hospitals are at capacity. `}
+          AVERIQ is a decision-support prototype running on simulated incidents, fleet telemetry and
+          capacity data.
+        </p>
+      </section>
     </div>
   );
 };

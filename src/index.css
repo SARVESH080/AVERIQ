@@ -1,62 +1,66 @@
 @import "tailwindcss";
 
 @theme {
-  /* AVERIQ dark navy system */
-  --color-canvas: #0b1220;
-  --color-rail: #0a101c;
-  --color-surface: #111c2e;
-  --color-elevated: #172338;
-  --color-hover: #1c2a42;
-  --color-line: #263449;
-  --color-line-strong: #33445e;
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
-  --color-faint: #64748b;
-  --color-accent: #22d3ee;
-  --color-accent-strong: #0891b2;
-  --color-info: #3b82f6;
-  --color-ok: #10b981;
-  --color-warn: #f59e0b;
-  --color-danger: #ef4444;
+  /* AVERIQ light enterprise palette */
+  --color-canvas: #f5f8fa; /* application background */
+  --color-rail: #f8fafc; /* inset surfaces, table heads */
+  --color-surface: #ffffff; /* cards, sidebar, popovers */
+  --color-elevated: #ffffff; /* elevated surfaces */
+  --color-hover: #f0fdfa; /* hover background */
+  --color-line: #e5eaf0; /* borders */
+  --color-line-strong: #cbd5e1;
+  --color-ink: #111827; /* primary text */
+  --color-muted: #64748b; /* secondary text */
+  --color-faint: #94a3b8; /* muted text */
 
-  /* Align legacy utility shades with the same navy + status palette */
-  --color-slate-950: #0a101c;
-  --color-slate-900: #0b1220;
-  --color-slate-800: #263449;
-  --color-slate-700: #33445e;
-  --color-slate-600: #64748b;
-  --color-slate-500: #64748b;
-  --color-slate-400: #94a3b8;
-  --color-slate-300: #cbd5e1;
-  --color-slate-200: #e2e8f0;
-  --color-slate-100: #f8fafc;
+  /* Primary brand — teal */
+  --color-accent: #0d9488;
+  --color-accent-strong: #0f766e;
+  --color-accent-soft: #ccfbf1;
+  --color-accent-line: #99f6e4;
+  --color-accent-ink: #115e59;
+  --color-accent-foreground: #ffffff;
 
-  --color-cyan-200: #a5f3fc;
-  --color-cyan-300: #67e8f9;
-  --color-cyan-500: #22d3ee;
-  --color-cyan-950: #07222b;
-  --color-red-950: #2a1218;
-  --color-amber-950: #2a1e0e;
-  --color-emerald-950: #0c2620;
-  --color-blue-950: #101e38;
-  --color-sky-950: #0b2032;
+  /* Secondary */
+  --color-indigo: #6366f1;
+  --color-info: #2563eb;
+  --color-info-soft: #dbeafe;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Status */
+  --color-ok: #16a34a;
+  --color-ok-soft: #dcfce7;
+  --color-ok-ink: #166534;
+  --color-warn: #d97706;
+  --color-warn-soft: #fef3c7;
+  --color-warn-ink: #92400e;
+  --color-warn-strong: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-danger-ink: #991b1b;
+  --color-info-ink: #1d4ed8;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 4px 12px -4px rgb(15 23 42 / 0.05);
+  --shadow-pop: 0 16px 40px -12px rgb(15 23 42 / 0.18), 0 4px 12px -4px rgb(15 23 42 / 0.08);
+
+  /* Typography */
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   :root {
-    --bg-canvas: #0b1220;
-    --bg-surface: #111c2e;
-    --bg-elevated: #172338;
-    --bg-hover: #1c2a42;
-    --border-subtle: #263449;
-    --border-active: rgba(34, 211, 238, 0.42);
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    color-scheme: light;
+    --bg-canvas: #f5f8fa;
+    --bg-surface: #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-hover: #f0fdfa;
+    --border-subtle: #e5eaf0;
+    --border-active: rgba(13, 148, 136, 0.45);
+    --text-primary: #111827;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
   }
 
   * {
@@ -65,17 +69,19 @@
 
   html {
     scroll-behavior: smooth;
+    background-color: #f5f8fa;
   }
 
   html,
   body {
     margin: 0;
     padding: 0;
-    background-color: #0b1220;
-    color: #f8fafc;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f5f8fa;
+    color: #111827;
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
@@ -85,12 +91,12 @@
   }
 
   ::selection {
-    background: rgba(34, 211, 238, 0.25);
-    color: #cffafe;
+    background: rgba(13, 148, 136, 0.18);
+    color: #115e59;
   }
 
   :focus-visible {
-    outline: 2px solid #22d3ee;
+    outline: 2px solid #0d9488;
     outline-offset: 2px;
   }
 
@@ -102,11 +108,11 @@
 }
 
 .font-display {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .font-mono-tech {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -117,12 +123,12 @@
 /* Subtle instrumentation grid used on marketing surfaces */
 .bg-blueprint {
   background-image:
-    linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(13, 148, 136, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13, 148, 136, 0.06) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
-/* Custom command-room scrollbars */
+/* Light scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -131,11 +137,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #263449;
+  background: #d5dde6;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #33445e;
+  background: #b9c5d3;
 }
 
 @keyframes routeDash {
@@ -165,6 +171,8 @@
 
 .animate-ping-slow {
   animation: pulseRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 @keyframes slideUpFade {

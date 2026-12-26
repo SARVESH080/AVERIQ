@@ -148,7 +148,7 @@ export const HowItWorksPage: React.FC = () => {
 
         <ol className="mt-6 space-y-3">
           {WORKFLOW_STEPS.map((step, index) => (
-            <li key={step.step} className="relative rounded-xl border border-line bg-surface p-5 sm:pl-6">
+            <li key={step.step} className="relative rounded-[12px] border border-line bg-surface p-5 sm:pl-6">
               <div className="grid gap-4 md:grid-cols-[200px_1fr_1fr] md:gap-6">
                 <div>
                   <div className="flex items-center gap-2.5">
@@ -191,7 +191,7 @@ export const HowItWorksPage: React.FC = () => {
       {/* Scoring model */}
       <section
         aria-labelledby="model-heading"
-        className="rounded-2xl border border-line bg-rail p-6 sm:p-8"
+        className="rounded-[14px] border border-line bg-rail p-6 sm:p-8"
       >
         <div className="flex items-start gap-3">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10">
@@ -226,7 +226,7 @@ export const HowItWorksPage: React.FC = () => {
               body: 'Traffic-adjusted arrival time from the verified position, converted into a 0–100 speed score.',
             },
           ].map((factor) => (
-            <div key={factor.label} className="rounded-xl border border-line bg-surface p-5">
+            <div key={factor.label} className="rounded-[12px] border border-line bg-surface p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-sm font-semibold text-ink">{factor.label}</h3>
                 <span className="font-mono-tech text-2xl font-bold text-accent">{factor.weight}%</span>
@@ -236,7 +236,7 @@ export const HowItWorksPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-5 rounded-xl border border-line bg-canvas p-4 font-mono-tech text-[11px] leading-relaxed text-muted sm:text-xs">
+        <div className="mt-5 rounded-[12px] border border-line bg-canvas p-4 font-mono-tech text-[11px] leading-relaxed text-muted sm:text-xs">
           <div>
             <span className="text-accent">ETA</span> = max(3, round(distance_km × 2.15 × traffic_factor + 1.5))
             minutes
@@ -281,7 +281,7 @@ export const HowItWorksPage: React.FC = () => {
               text: 'Declines the recommendation so no unit is dispatched. The case stays in the audit trail and can be reopened for a second review.',
             },
           ].map((action) => (
-            <div key={action.title} className={`rounded-xl border bg-surface p-5 ${action.tone}`}>
+            <div key={action.title} className={`rounded-[12px] border bg-surface p-5 ${action.tone}`}>
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <UserCheck className="h-4 w-4 text-accent" />
                 {action.title}
@@ -291,7 +291,7 @@ export const HowItWorksPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-5 py-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[12px] border border-line bg-surface px-5 py-4">
           <ShieldCheck className="h-5 w-5 shrink-0 text-ok" />
           <p className="flex-1 text-xs leading-relaxed text-muted">
             AVERIQ never dispatches on its own. The engine handles verification, calculation and

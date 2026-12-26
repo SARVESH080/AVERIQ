@@ -70,7 +70,7 @@ export const ImpactPage: React.FC = () => {
           {IMPACT_AREAS.map((area) => {
             const Icon = AREA_ICONS[area.id] ?? Siren;
             return (
-              <article key={area.id} className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+              <article key={area.id} className="rounded-[12px] border border-line bg-surface p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10">
                     <Icon className="h-5 w-5 text-accent" />
@@ -98,7 +98,7 @@ export const ImpactPage: React.FC = () => {
         <h2 id="matrix-heading" className="font-display text-2xl font-bold tracking-tight text-ink">
           The gap, the approach and the effect
         </h2>
-        <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="mt-6 overflow-x-auto rounded-[12px] border border-line bg-surface">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead>
               <tr className="border-b border-line bg-rail text-[11px] uppercase tracking-wider text-faint">
@@ -147,7 +147,7 @@ export const ImpactPage: React.FC = () => {
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {RESPONSIBLE_AI_NOTES.map((note, index) => (
-            <div key={note.title} className="rounded-xl border border-line bg-surface p-5">
+            <div key={note.title} className="rounded-[12px] border border-line bg-surface p-5">
               <div className="flex items-center gap-2">
                 <span className="font-mono-tech text-[11px] font-bold text-warn">
                   {String(index + 1).padStart(2, '0')}
@@ -163,7 +163,7 @@ export const ImpactPage: React.FC = () => {
       {/* Roadmap */}
       <section
         aria-labelledby="roadmap-heading"
-        className="rounded-2xl border border-line bg-rail p-6 sm:p-8"
+        className="rounded-[14px] border border-line bg-rail p-6 sm:p-8"
       >
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div>

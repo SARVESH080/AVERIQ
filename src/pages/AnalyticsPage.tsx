@@ -296,7 +296,7 @@ export const AnalyticsPage: React.FC = () => {
                 const pct = Math.round((h.availableBeds / Math.max(1, h.totalBeds)) * 100);
                 const tone: Tone = pct >= 30 ? 'ok' : pct >= 15 ? 'warn' : 'danger';
                 return (
-                  <tr key={h.id} className="transition-colors hover:bg-elevated/40">
+                  <tr key={h.id} className="transition-colors hover:bg-hover">
                     <td className="px-5 py-3.5">
                       <div className="font-medium text-ink">{h.name}</div>
                       <div className="text-[11px] text-faint">{h.district}</div>

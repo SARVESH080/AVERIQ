@@ -18,12 +18,12 @@ const toneStroke: Record<Tone, string> = {
 };
 
 const donutColors: Record<Tone, string> = {
-  accent: '#22d3ee',
-  ok: '#10b981',
-  warn: '#f59e0b',
-  danger: '#ef4444',
-  info: '#3b82f6',
-  neutral: '#64748b',
+  accent: '#0D9488',
+  ok: '#16A34A',
+  warn: '#D97706',
+  danger: '#DC2626',
+  info: '#2563EB',
+  neutral: '#94A3B8',
 };
 
 export const BarList: React.FC<{
@@ -42,7 +42,7 @@ export const BarList: React.FC<{
               {d.display ?? `${d.value}${unit}`}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-hover">
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-line">
             <div
               className={`h-full rounded-full transition-all duration-500 ${toneBar[d.tone ?? 'accent']}`}
               style={{ width: `${Math.max(d.value > 0 ? 4 : 0, (d.value / max) * 100)}%` }}
@@ -71,16 +71,19 @@ export const ColumnChart: React.FC<{
                 {d.display ?? d.value}
               </span>
               <div
-                className={`w-full max-w-[44px] rounded-t-md transition-all duration-500 ${
+                className={`w-full max-w-[44px] rounded-t-[6px] transition-all duration-500 ${
                   toneBar[d.tone ?? 'accent']
-                } ${d.value > 0 ? 'opacity-90' : 'opacity-30'}`}
+                } ${d.value > 0 ? 'opacity-90' : 'opacity-25'}`}
                 style={{ height: `${Math.max(d.value > 0 ? 6 : 2, pct)}%` }}
               />
             </div>
           );
         })}
       </div>
-      <div className="mt-2 grid grid-cols-4 gap-2 border-t border-line pt-2">
+      <div
+        className="mt-2 grid gap-2 border-t border-line pt-2"
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}
+      >
         {data.map((d) => (
           <span key={d.label} className="truncate text-center text-[11px] text-muted">
             {d.label}
@@ -107,7 +110,7 @@ export const DonutChart: React.FC<{
     <div className={`flex flex-col items-center gap-5 sm:flex-row ${className}`}>
       <div className="relative h-[132px] w-[132px] shrink-0">
         <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label="Distribution chart">
-          <circle cx="60" cy="60" r={radius} fill="none" className="stroke-hover" strokeWidth={strokeWidth} />
+          <circle cx="60" cy="60" r={radius} fill="none" className="stroke-line" strokeWidth={strokeWidth} />
           {total > 0 &&
             data.map((d) => {
               const fraction = d.value / total;
@@ -131,7 +134,9 @@ export const DonutChart: React.FC<{
             })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[22px] font-semibold leading-none text-ink tabular-nums">{centerValue}</span>
+          <span className="text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
+            {centerValue}
+          </span>
           {centerLabel && (
             <span className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.12em] text-faint">
               {centerLabel}

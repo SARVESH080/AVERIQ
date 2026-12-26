@@ -27,12 +27,12 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-canvas"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-accent-foreground"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <button
             type="button"
@@ -54,8 +54,8 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
                   aria-current={active ? 'page' : undefined}
                   className={`rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors ${
                     active
-                      ? 'bg-accent/10 text-accent'
-                      : 'text-muted hover:bg-elevated/60 hover:text-ink'
+                      ? 'bg-accent-soft text-accent-ink'
+                      : 'text-muted hover:bg-hover hover:text-ink'
                   }`}
                 >
                   {link.label}
@@ -68,7 +68,7 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
             <button
               type="button"
               onClick={() => go('overview')}
-              className="hidden h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-[13px] font-semibold text-canvas transition-colors hover:bg-accent/90 sm:inline-flex"
+              className="hidden h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-[13px] font-semibold text-accent-foreground shadow-xs transition-colors hover:bg-accent-strong sm:inline-flex"
             >
               Open live dashboard
               <ArrowRight className="h-4 w-4" />
@@ -76,7 +76,7 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="rounded-lg border border-line bg-elevated p-2 text-muted hover:text-ink md:hidden"
+              className="rounded-lg border border-line bg-surface p-2 text-muted hover:bg-hover hover:text-ink md:hidden"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
             >
@@ -95,8 +95,8 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
                   onClick={() => go(link.id)}
                   className={`rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
                     activeSection === link.id
-                      ? 'bg-elevated text-ink'
-                      : 'text-muted hover:bg-elevated/60 hover:text-ink'
+                      ? 'bg-accent-soft text-accent-ink'
+                      : 'text-muted hover:bg-hover hover:text-ink'
                   }`}
                 >
                   {link.label}
@@ -105,7 +105,7 @@ export const MarketingShell: React.FC<{ children: React.ReactNode }> = ({ childr
               <button
                 type="button"
                 onClick={() => go('overview')}
-                className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-semibold text-canvas"
+                className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-semibold text-accent-foreground"
               >
                 Open live dashboard
                 <ArrowRight className="h-4 w-4" />
