@@ -1,11 +1,18 @@
 export type NavSection =
+  | 'home'
+  | 'how-it-works'
+  | 'impact'
   | 'overview'
   | 'emergency-management'
+  | 'multi-emergency'
   | 'ambulance-fleet'
   | 'hospital-network'
+  | 'gps-trust'
   | 'agent-monitoring'
   | 'dispatch-history'
   | 'system-alerts';
+
+export const MARKETING_SECTIONS: NavSection[] = ['home', 'how-it-works', 'impact'];
 
 export type EmergencyType = 'Cardiac' | 'Accident' | 'Trauma' | 'Respiratory' | 'Other';
 
@@ -90,6 +97,15 @@ export interface Agent01Assessment {
   processingMs: number;
 }
 
+export interface AmbulanceScoreBreakdown {
+  suitabilityWeight: number; // 0 - 100 clinical fit input
+  suitabilityPoints: number; // weighted contribution to the composite score
+  gpsTrustPoints: number;
+  etaPoints: number;
+  etaRawScore: number; // 0 - 100 speed-of-response input
+  eligible: boolean;
+}
+
 export interface AmbulanceCandidateEvaluation {
   ambulanceId: string;
   callsign: string;
@@ -101,8 +117,10 @@ export interface AmbulanceCandidateEvaluation {
   gpsScore: number;
   gpsStatus: GpsHealthStatus;
   suitability: 'Optimal Match' | 'Suitable' | 'Limited' | 'Unsuitable';
+  suitabilityReason: string;
   etaMinutes: number;
   compositeScore: number;
+  breakdown: AmbulanceScoreBreakdown;
   excludedReason?: string;
   isRecommended: boolean;
 }
@@ -158,6 +176,7 @@ export interface EmergencyCase {
     | 'Awaiting Approval'
     | 'Active Dispatch'
     | 'Reassignment Pending'
+    | 'Rejected'
     | 'Completed';
   priority: PriorityLevel;
   assessment: Agent01Assessment;
@@ -225,6 +244,28 @@ export interface AgentMonitorMetric {
   latestTimestamp: string;
   keyMetricLabel: string;
   keyMetricValue: string;
+}
+
+export type DispatcherDecisionAction =
+  | 'Approved'
+  | 'Overridden'
+  | 'Rejected'
+  | 'Reopened'
+  | 'Reassignment Approved'
+  | 'Reassignment Overridden';
+
+export interface DispatcherDecision {
+  id: string;
+  timestamp: string;
+  emergencyId: string;
+  action: DispatcherDecisionAction;
+  dispatcher: string;
+  ambulanceId?: string;
+  hospitalId?: string;
+  aiRecommendedAmbulanceId?: string;
+  aiRecommendedHospitalId?: string;
+  reason?: string;
+  summary: string;
 }
 
 export interface SystemAlert {

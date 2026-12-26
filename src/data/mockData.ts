@@ -4,11 +4,39 @@ import {
   AgentMonitorMetric,
   Ambulance,
   Coordinates,
+  DispatcherDecision,
   EmergencyCase,
   EmergencyType,
   Hospital,
   SystemAlert,
 } from '../types/averiq';
+
+export const INITIAL_DISPATCHER_DECISIONS: DispatcherDecision[] = [
+  {
+    id: 'DEC-2045',
+    timestamp: '20:24:32',
+    emergencyId: 'EMG-2026-0145',
+    action: 'Approved',
+    dispatcher: 'Dispatcher Console #01',
+    ambulanceId: 'AMB-108-06',
+    hospitalId: 'HSP-RGG-02',
+    aiRecommendedAmbulanceId: 'AMB-108-06',
+    aiRecommendedHospitalId: 'HSP-RGG-02',
+    summary: 'Accepted AVERIQ recommendation: AMB-108-06 (ETA 8 min) → RGGGH Trauma Hub.',
+  },
+  {
+    id: 'DEC-2044',
+    timestamp: '20:19:02',
+    emergencyId: 'EMG-2026-0144',
+    action: 'Approved',
+    dispatcher: 'Dispatcher Console #01',
+    ambulanceId: 'AMB-108-09',
+    hospitalId: 'HSP-MIOT-03',
+    aiRecommendedAmbulanceId: 'AMB-108-09',
+    aiRecommendedHospitalId: 'HSP-MIOT-03',
+    summary: 'Accepted AVERIQ recommendation: AMB-108-09 → MIOT International Trauma & Critical Care.',
+  },
+];
 
 export interface LocationPreset {
   label: string;
@@ -190,7 +218,7 @@ export const INITIAL_AMBULANCES: Ambulance[] = [
     locationName: 'Reported: Saidapet Bridge (Actual: Tambaram)',
     zone: 'South Corridor',
     coords: { x: 215, y: 558 }, // True position far south
-    reportedCoords: { x: 425, y: 398 }, // Ghost/drifted reported position near Guindy!
+    reportedCoords: { x: 374, y: 475 }, // Ghost/drifted reported position ~1.2 km from Guindy, 4.3 km from true fix
     status: 'Available',
     gpsScore: 34,
     gpsStatus: 'Coordinate Drift',

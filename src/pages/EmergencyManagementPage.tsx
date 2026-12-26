@@ -13,9 +13,14 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  Undo2,
+  XCircle,
   Zap,
 } from 'lucide-react';
 import { AmbulanceStatusBadge, GpsTrustMeter, PriorityBadge } from '../components/Badges';
+import { DecisionJournal } from '../components/DecisionJournal';
+import { Button } from '../components/ui';
+import { WhySelectedPanel } from '../components/WhySelectedPanel';
 import { useAveriq } from '../context/AveriqContext';
 import { CHENNAI_LOCATION_PRESETS, EMERGENCY_SYMPTOM_TEMPLATES } from '../data/mockData';
 import { EmergencyType } from '../types/averiq';
@@ -43,6 +48,8 @@ export const EmergencyManagementPage: React.FC = () => {
     simulateSecondEmergency,
     simulateAmbulanceDelay,
     approveReassignment,
+    rejectAssignment,
+    reopenCase,
   } = useAveriq();
 
   const [location, setLocation] = useState('Guindy Industrial Estate — Kathipara Junction');
@@ -60,6 +67,9 @@ export const EmergencyManagementPage: React.FC = () => {
 
   const [showReassignOverride, setShowReassignOverride] = useState(false);
   const [reassignOverrideAmbId, setReassignOverrideAmbId] = useState('');
+
+  const [showRejectPanel, setShowRejectPanel] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
 
   const isRunning =
     pipeline.phase === 'agent-01' ||
@@ -100,6 +110,8 @@ export const EmergencyManagementPage: React.FC = () => {
     e.preventDefault();
     if (!location.trim() || !symptoms.trim() || isRunning) return;
     setShowOverridePanel(false);
+    setShowRejectPanel(false);
+    setRejectReason('');
     await processEmergency({
       id: nextEmergencyId,
       location: location.trim(),
@@ -136,6 +148,8 @@ export const EmergencyManagementPage: React.FC = () => {
                   setSelectedCaseId(c.id);
                   setShowOverridePanel(false);
                   setShowReassignOverride(false);
+                  setShowRejectPanel(false);
+                  setRejectReason('');
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                   selected
@@ -150,6 +164,8 @@ export const EmergencyManagementPage: React.FC = () => {
                       ? 'bg-red-400'
                       : c.lifecycleStatus === 'Awaiting Approval'
                       ? 'bg-amber-400'
+                      : c.lifecycleStatus === 'Rejected'
+                      ? 'bg-slate-500'
                       : 'bg-emerald-400'
                   }`}
                 />
@@ -614,6 +630,8 @@ export const EmergencyManagementPage: React.FC = () => {
                             ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
                             : activeCase.lifecycleStatus === 'Reassignment Pending'
                             ? 'border-red-500/35 bg-red-500/15 text-red-300'
+                            : activeCase.lifecycleStatus === 'Rejected'
+                            ? 'border-slate-600 bg-slate-800/70 text-slate-300'
                             : 'border-amber-500/35 bg-amber-500/15 text-amber-300'
                         }`}
                       >
@@ -638,11 +656,42 @@ export const EmergencyManagementPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={openOverride}
+                        onClick={() => {
+                          openOverride();
+                          setShowRejectPanel(false);
+                        }}
                         className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#10192B] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
                         Override Assignment
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowRejectPanel((v) => !v);
+                          setShowOverridePanel(false);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-300 transition hover:bg-red-500/20"
+                        aria-expanded={showRejectPanel}
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        Reject Recommendation
+                      </button>
+                    </div>
+                  )}
+
+                  {activeCase.lifecycleStatus === 'Rejected' && (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs text-slate-400">
+                        Recommendation rejected — no unit was dispatched.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => reopenCase(activeCase.id)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#10192B] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
+                      >
+                        <Undo2 className="h-3.5 w-3.5" />
+                        Reopen for Review
                       </button>
                     </div>
                   )}
@@ -784,7 +833,54 @@ export const EmergencyManagementPage: React.FC = () => {
                     </div>
                   </div>
                 )}
+
+                {/* Reject Recommendation Panel */}
+                {showRejectPanel && activeCase.lifecycleStatus === 'Awaiting Approval' && (
+                  <div className="animate-enter mt-4 rounded-lg border border-red-500/35 bg-[#060911] p-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-red-300">
+                      Reject AI recommendation
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                      No unit will be dispatched. Recommended ambulance{' '}
+                      <span className="font-mono-tech text-slate-200">
+                        {activeCase.allocation.recommendedAmbulanceId}
+                      </span>{' '}
+                      stays available for other incidents, and the rejection is written to the
+                      decision journal with your reason.
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <label htmlFor="reject-reason" className="sr-only">
+                        Reason for rejection
+                      </label>
+                      <input
+                        id="reject-reason"
+                        type="text"
+                        value={rejectReason}
+                        onChange={(e) => setRejectReason(e.target.value)}
+                        placeholder="Reason for rejection (optional, stored in the audit trail)..."
+                        className="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 placeholder-slate-500"
+                      />
+                      <Button
+                        variant="danger"
+                        icon={XCircle}
+                        onClick={() => {
+                          rejectAssignment(activeCase.id, rejectReason);
+                          setShowRejectPanel(false);
+                          setRejectReason('');
+                        }}
+                      >
+                        Confirm Rejection
+                      </Button>
+                      <Button variant="ghost" onClick={() => setShowRejectPanel(false)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* Explainable allocation: why this unit? */}
+              <WhySelectedPanel emergency={activeCase} />
 
               {/* Agent 01 Card */}
               <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
@@ -1048,6 +1144,11 @@ export const EmergencyManagementPage: React.FC = () => {
                     {activeCase.hospitalMatch.explanation}
                   </p>
                 )}
+              </div>
+
+              {/* Per-incident dispatcher decision journal */}
+              <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
+                <DecisionJournal emergencyId={activeCase.id} />
               </div>
             </div>
           ) : (
