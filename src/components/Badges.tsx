@@ -1,27 +1,34 @@
 import React from 'react';
 import { AmbulanceStatus, GpsHealthStatus, PriorityLevel } from '../types/averiq';
+import { Tone, tonePill } from './ui';
 
-export const PriorityBadge: React.FC<{ priority: PriorityLevel }> = ({ priority }) => {
-  const styles: Record<PriorityLevel, string> = {
-    Critical: 'bg-red-500/15 text-red-300 border-red-500/35',
-    High: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-    Medium: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
-    Low: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-  };
-  const dot: Record<PriorityLevel, string> = {
-    Critical: 'bg-red-400',
-    High: 'bg-amber-400',
-    Medium: 'bg-cyan-400',
-    Low: 'bg-emerald-400',
-  };
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium tracking-wide ${styles[priority]}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${dot[priority]}`} />
-      {priority}
-    </span>
-  );
+const PRIORITY_TONE: Record<PriorityLevel, Tone> = {
+  Critical: 'danger',
+  High: 'warn',
+  Medium: 'accent',
+  Low: 'ok',
+};
+
+const PRIORITY_DOT: Record<PriorityLevel, string> = {
+  Critical: 'bg-danger',
+  High: 'bg-warn',
+  Medium: 'bg-accent',
+  Low: 'bg-ok',
+};
+
+export const PriorityBadge: React.FC<{ priority: PriorityLevel }> = ({ priority }) => (
+  <span
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4 ${tonePill[PRIORITY_TONE[priority]]}`}
+  >
+    <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[priority]}`} />
+    {priority}
+  </span>
+);
+
+const STATUS_TONE: Record<AmbulanceStatus, Tone> = {
+  Available: 'ok',
+  Busy: 'info',
+  Delayed: 'warn',
 };
 
 export const AmbulanceStatusBadge: React.FC<{
@@ -30,27 +37,23 @@ export const AmbulanceStatusBadge: React.FC<{
 }> = ({ status, gpsStatus }) => {
   if (gpsStatus && gpsStatus !== 'Verified' && status === 'Available') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-red-500/35 bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+      <span
+        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4 ${tonePill.danger}`}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-danger" />
         GPS Flagged
       </span>
     );
   }
-  const styles: Record<AmbulanceStatus, string> = {
-    Available: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-    Busy: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
-    Delayed: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-  };
-  const dots: Record<AmbulanceStatus, string> = {
-    Available: 'bg-emerald-400',
-    Busy: 'bg-blue-400',
-    Delayed: 'bg-amber-400',
-  };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium ${styles[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4 ${tonePill[STATUS_TONE[status]]}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${dots[status]}`} />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          status === 'Available' ? 'bg-ok' : status === 'Busy' ? 'bg-info' : 'bg-warn'
+        }`}
+      />
       {status}
     </span>
   );
@@ -61,32 +64,23 @@ export const GpsTrustMeter: React.FC<{
   gpsStatus: GpsHealthStatus;
   compact?: boolean;
 }> = ({ score, gpsStatus, compact = false }) => {
-  const color =
-    score >= 85
-      ? 'bg-emerald-400'
-      : score >= 70
-      ? 'bg-cyan-400'
-      : score >= 45
-      ? 'bg-amber-400'
-      : 'bg-red-400';
-
+  const tone: Tone = score >= 85 ? 'ok' : score >= 70 ? 'accent' : score >= 45 ? 'warn' : 'danger';
+  const barColor =
+    tone === 'ok' ? 'bg-ok' : tone === 'accent' ? 'bg-accent' : tone === 'warn' ? 'bg-warn' : 'bg-danger';
   const textColor =
-    score >= 85
-      ? 'text-emerald-300'
-      : score >= 70
-      ? 'text-cyan-300'
-      : score >= 45
-      ? 'text-amber-300'
-      : 'text-red-300';
+    tone === 'ok' ? 'text-ok' : tone === 'accent' ? 'text-accent' : tone === 'warn' ? 'text-warn' : 'text-danger';
 
   return (
     <div className="flex items-center gap-2">
-      <div className={`${compact ? 'w-14' : 'w-20'} h-1.5 overflow-hidden rounded-full bg-slate-800`}>
-        <div className={`h-full rounded-full transition-all duration-300 ${color}`} style={{ width: `${score}%` }} />
+      <div className={`${compact ? 'w-14' : 'w-20'} h-1.5 overflow-hidden rounded-full bg-hover`}>
+        <div
+          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+          style={{ width: `${score}%` }}
+        />
       </div>
       <span className={`font-mono-tech text-xs font-semibold ${textColor}`}>{score}%</span>
       {!compact && gpsStatus !== 'Verified' && (
-        <span className="text-[11px] font-medium text-red-300/90">({gpsStatus})</span>
+        <span className="text-[11px] font-medium text-danger/90">({gpsStatus})</span>
       )}
     </div>
   );

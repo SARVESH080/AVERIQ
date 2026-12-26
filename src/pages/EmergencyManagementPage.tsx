@@ -133,7 +133,7 @@ export const EmergencyManagementPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Simulation Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#0B111E] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-surface px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Active Queue:
@@ -154,7 +154,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                   selected
                     ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                    : 'border-slate-800 bg-[#10192B] text-slate-300 hover:border-slate-700'
+                    : 'border-slate-800 bg-elevated text-slate-300 hover:border-slate-700'
                 }`}
               >
                 <span className="font-mono-tech">{c.id}</span>
@@ -199,7 +199,7 @@ export const EmergencyManagementPage: React.FC = () => {
       {/* Main Split: Registration Form (Left) + AI Agents & Dispatcher Approval (Right) */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Emergency Registration Form */}
-        <section className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5 xl:col-span-4">
+        <section className="rounded-xl border border-slate-800/80 bg-surface p-5 xl:col-span-4">
           <div className="border-b border-slate-800/80 pb-3">
             <h2 className="font-display text-base font-semibold text-slate-100">
               Emergency Registration
@@ -223,7 +223,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 type="text"
                 readOnly
                 value={nextEmergencyId}
-                className="w-full rounded-lg border border-slate-800 bg-[#060911] px-3 py-2 font-mono-tech text-xs font-semibold text-cyan-300 focus:outline-none"
+                className="w-full rounded-lg border border-slate-800 bg-canvas px-3 py-2 font-mono-tech text-xs font-semibold text-cyan-300 focus:outline-none"
               />
             </div>
 
@@ -244,7 +244,7 @@ export const EmergencyManagementPage: React.FC = () => {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Enter street, junction or landmark"
-                  className="w-full rounded-lg border border-slate-700/80 bg-[#060911] py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-700/80 bg-canvas py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
                 />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -253,7 +253,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     key={preset.label}
                     type="button"
                     onClick={() => setLocation(preset.label)}
-                    className="rounded border border-slate-800 bg-[#10192B] px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-cyan-500/40 hover:text-cyan-200"
+                    className="rounded border border-slate-800 bg-elevated px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-cyan-500/40 hover:text-cyan-200"
                   >
                     {preset.label.split('—')[0].trim()}
                   </button>
@@ -275,7 +275,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition ${
                       emergencyType === type
                         ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200'
-                        : 'border-slate-800 bg-[#060911] text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        : 'border-slate-800 bg-canvas text-slate-400 hover:border-slate-700 hover:text-slate-200'
                     }`}
                   >
                     {type}
@@ -299,7 +299,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 value={symptoms}
                 onChange={(e) => setSymptoms(e.target.value)}
                 placeholder="Describe clinical condition, consciousness, vitals..."
-                className="w-full rounded-lg border border-slate-700/80 bg-[#060911] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
               />
             </div>
 
@@ -319,7 +319,7 @@ export const EmergencyManagementPage: React.FC = () => {
                   max={25}
                   value={patientCount}
                   onChange={(e) => setPatientCount(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-lg border border-slate-700/80 bg-[#060911] px-3 py-2 font-mono-tech text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 font-mono-tech text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -337,7 +337,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 value={additionalInfo}
                 onChange={(e) => setAdditionalInfo(e.target.value)}
                 placeholder="Access gate, traffic conditions, caller contact note..."
-                className="w-full rounded-lg border border-slate-700/80 bg-[#060911] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
               />
             </div>
 
@@ -365,7 +365,7 @@ export const EmergencyManagementPage: React.FC = () => {
         <div className="space-y-6 xl:col-span-8">
           {/* Sequential Execution Progress Strip */}
           {pipeline.phase !== 'idle' && (
-            <div className="animate-enter rounded-xl border border-cyan-500/35 bg-[#0B111E] p-4">
+            <div className="animate-enter rounded-xl border border-cyan-500/35 bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
                   <Cpu className="h-4 w-4 text-cyan-400" />
@@ -389,7 +389,7 @@ export const EmergencyManagementPage: React.FC = () => {
                         ? 'border-emerald-500/35 bg-emerald-950/15'
                         : step.status === 'active'
                         ? 'border-cyan-400/60 bg-cyan-950/25'
-                        : 'border-slate-800 bg-[#060911]'
+                        : 'border-slate-800 bg-canvas'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-semibold">
@@ -436,7 +436,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 {primarySiblingCase && (
                   <div
                     onClick={() => setSelectedCaseId(primarySiblingCase.id)}
-                    className={`cursor-pointer rounded-lg border bg-[#0B111E] p-3 transition ${
+                    className={`cursor-pointer rounded-lg border bg-surface p-3 transition ${
                       activeCase?.id === primarySiblingCase.id
                         ? 'border-blue-400/70'
                         : 'border-slate-700/80 hover:border-blue-500/40'
@@ -461,7 +461,7 @@ export const EmergencyManagementPage: React.FC = () => {
 
                 <div
                   onClick={() => setSelectedCaseId(conflictCase.id)}
-                  className={`cursor-pointer rounded-lg border bg-[#0B111E] p-3 transition ${
+                  className={`cursor-pointer rounded-lg border bg-surface p-3 transition ${
                     activeCase?.id === conflictCase.id
                       ? 'border-cyan-400/80'
                       : 'border-cyan-500/45 hover:border-cyan-400/70'
@@ -503,7 +503,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-lg border border-red-500/35 bg-[#0B111E] p-3.5">
+                  <div className="rounded-lg border border-red-500/35 bg-surface p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-red-300">
                       Delayed Assigned Unit
                     </div>
@@ -520,7 +520,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-emerald-500/40 bg-[#0B111E] p-3.5">
+                  <div className="rounded-lg border border-emerald-500/40 bg-surface p-3.5">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
                       Agent 02 Recommended Replacement
                     </div>
@@ -539,7 +539,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 </div>
 
                 {showReassignOverride && (
-                  <div className="mt-3 rounded-lg border border-slate-700 bg-[#0B111E] p-3">
+                  <div className="mt-3 rounded-lg border border-slate-700 bg-surface p-3">
                     <label
                       htmlFor="reassign-override-select"
                       className="mb-1.5 block text-xs font-medium text-slate-300"
@@ -554,7 +554,7 @@ export const EmergencyManagementPage: React.FC = () => {
                           activeCase.reassignmentProposal.proposedAmbulanceId
                         }
                         onChange={(e) => setReassignOverrideAmbId(e.target.value)}
-                        className="flex-1 rounded-lg border border-slate-700 bg-[#060911] px-3 py-2 text-xs text-slate-100"
+                        className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-xs text-slate-100"
                       >
                         {ambulances
                           .filter(
@@ -603,7 +603,7 @@ export const EmergencyManagementPage: React.FC = () => {
                       );
                       setShowReassignOverride((v) => !v);
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0B111E] px-4 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-surface px-4 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/40"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     Override Reassignment
@@ -616,7 +616,7 @@ export const EmergencyManagementPage: React.FC = () => {
           {activeCase ? (
             <div className="space-y-5">
               {/* Combined Dispatcher Approval Recommendation Card */}
-              <div className="rounded-xl border border-cyan-500/35 bg-[#0B111E] p-5">
+              <div className="rounded-xl border border-cyan-500/35 bg-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/80 pb-3.5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -660,7 +660,7 @@ export const EmergencyManagementPage: React.FC = () => {
                           openOverride();
                           setShowRejectPanel(false);
                         }}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#10192B] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-elevated px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
                         Override Assignment
@@ -688,7 +688,7 @@ export const EmergencyManagementPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => reopenCase(activeCase.id)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#10192B] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-elevated px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/40"
                       >
                         <Undo2 className="h-3.5 w-3.5" />
                         Reopen for Review
@@ -699,7 +699,7 @@ export const EmergencyManagementPage: React.FC = () => {
 
                 {/* Combined Summary Grid */}
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] uppercase tracking-wider text-slate-500">
                       Emergency Priority
                     </div>
@@ -711,7 +711,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] uppercase tracking-wider text-slate-500">
                       {activeCase.assignedAmbulanceId ? 'Assigned Ambulance' : 'Recommended Ambulance'}
                     </div>
@@ -721,7 +721,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] uppercase tracking-wider text-slate-500">
                       Estimated Arrival Time
                     </div>
@@ -730,7 +730,7 @@ export const EmergencyManagementPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] uppercase tracking-wider text-slate-500">
                       {activeCase.assignedHospitalId ? 'Assigned Hospital' : 'Recommended Hospital'}
                     </div>
@@ -746,7 +746,7 @@ export const EmergencyManagementPage: React.FC = () => {
                 </div>
 
                 {/* Reason for Selection */}
-                <div className="mt-3 rounded-lg border border-slate-800/80 bg-[#10192B]/60 p-3 text-xs leading-relaxed text-slate-300">
+                <div className="mt-3 rounded-lg border border-slate-800/80 bg-elevated/60 p-3 text-xs leading-relaxed text-slate-300">
                   <strong className="text-cyan-300">Reason for Selection: </strong>
                   {activeCase.allocation.explanation} {activeCase.hospitalMatch.explanation}
                   {activeCase.wasOverridden && (
@@ -758,7 +758,7 @@ export const EmergencyManagementPage: React.FC = () => {
 
                 {/* Override Assignment Drawer */}
                 {showOverridePanel && activeCase.lifecycleStatus === 'Awaiting Approval' && (
-                  <div className="animate-enter mt-4 rounded-lg border border-amber-500/35 bg-[#060911] p-4">
+                  <div className="animate-enter mt-4 rounded-lg border border-amber-500/35 bg-canvas p-4">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
                       Human Dispatcher Override Controls
                     </h4>
@@ -774,7 +774,7 @@ export const EmergencyManagementPage: React.FC = () => {
                           id="override-amb"
                           value={overrideAmbId}
                           onChange={(e) => setOverrideAmbId(e.target.value)}
-                          className="w-full rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100"
+                          className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-xs text-slate-100"
                         >
                           {ambulances
                             .filter((a) => a.status === 'Available')
@@ -797,7 +797,7 @@ export const EmergencyManagementPage: React.FC = () => {
                           id="override-hosp"
                           value={overrideHospId}
                           onChange={(e) => setOverrideHospId(e.target.value)}
-                          className="w-full rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100"
+                          className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-xs text-slate-100"
                         >
                           {hospitals.map((h) => (
                             <option key={h.id} value={h.id}>
@@ -813,7 +813,7 @@ export const EmergencyManagementPage: React.FC = () => {
                         value={overrideReason}
                         onChange={(e) => setOverrideReason(e.target.value)}
                         placeholder="Optional override rationale for audit log..."
-                        className="flex-1 rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 placeholder-slate-500"
+                        className="flex-1 rounded-lg border border-slate-700 bg-surface px-3 py-2 text-xs text-slate-100 placeholder-slate-500"
                       />
                       <button
                         type="button"
@@ -836,7 +836,7 @@ export const EmergencyManagementPage: React.FC = () => {
 
                 {/* Reject Recommendation Panel */}
                 {showRejectPanel && activeCase.lifecycleStatus === 'Awaiting Approval' && (
-                  <div className="animate-enter mt-4 rounded-lg border border-red-500/35 bg-[#060911] p-4">
+                  <div className="animate-enter mt-4 rounded-lg border border-red-500/35 bg-canvas p-4">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-red-300">
                       Reject AI recommendation
                     </h4>
@@ -858,7 +858,7 @@ export const EmergencyManagementPage: React.FC = () => {
                         value={rejectReason}
                         onChange={(e) => setRejectReason(e.target.value)}
                         placeholder="Reason for rejection (optional, stored in the audit trail)..."
-                        className="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 placeholder-slate-500"
+                        className="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-surface px-3 py-2 text-xs text-slate-100 placeholder-slate-500"
                       />
                       <Button
                         variant="danger"
@@ -883,7 +883,7 @@ export const EmergencyManagementPage: React.FC = () => {
               <WhySelectedPanel emergency={activeCase} />
 
               {/* Agent 01 Card */}
-              <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
+              <div className="rounded-xl border border-slate-800/80 bg-surface p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="rounded bg-cyan-500/15 px-2 py-0.5 font-mono-tech text-[11px] font-bold text-cyan-300">
@@ -900,19 +900,19 @@ export const EmergencyManagementPage: React.FC = () => {
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] text-slate-500">Emergency Type</div>
                     <div className="mt-1 text-sm font-semibold text-slate-100">
                       {activeCase.assessment.emergencyType}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] text-slate-500">Severity Assessment</div>
                     <div className="mt-1 text-xs font-semibold text-slate-200">
                       {activeCase.assessment.severityLabel}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#060911] p-3">
+                  <div className="rounded-lg border border-slate-800 bg-canvas p-3">
                     <div className="text-[11px] text-slate-500">Priority Level</div>
                     <div className="mt-1">
                       <PriorityBadge priority={activeCase.assessment.priority} />
@@ -927,7 +927,7 @@ export const EmergencyManagementPage: React.FC = () => {
               </div>
 
               {/* Agent 02 Card: Fleet Evaluation + GPS Anomaly Detection */}
-              <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
+              <div className="rounded-xl border border-slate-800/80 bg-surface p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono-tech text-[11px] font-bold text-blue-300">
@@ -1066,7 +1066,7 @@ export const EmergencyManagementPage: React.FC = () => {
               </div>
 
               {/* Agent 03 Card: Hospital Coordination */}
-              <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
+              <div className="rounded-xl border border-slate-800/80 bg-surface p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-[11px] font-bold text-emerald-300">
@@ -1126,7 +1126,7 @@ export const EmergencyManagementPage: React.FC = () => {
                                 {h.specialisedFacilities.slice(0, 3).map((fac) => (
                                   <span
                                     key={fac}
-                                    className="rounded border border-slate-700 bg-[#060911] px-1.5 py-0.5 text-[10px] text-slate-300"
+                                    className="rounded border border-slate-700 bg-canvas px-1.5 py-0.5 text-[10px] text-slate-300"
                                   >
                                     {fac}
                                   </span>
@@ -1147,12 +1147,12 @@ export const EmergencyManagementPage: React.FC = () => {
               </div>
 
               {/* Per-incident dispatcher decision journal */}
-              <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-5">
+              <div className="rounded-xl border border-slate-800/80 bg-surface p-5">
                 <DecisionJournal emergencyId={activeCase.id} />
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#0B111E] p-12 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-surface p-12 text-center">
               <AlertTriangle className="h-8 w-8 text-cyan-400" />
               <p className="mt-3 text-sm font-medium text-slate-200">
                 Register an emergency on the left to execute AVERIQ&apos;s three AI agents.
