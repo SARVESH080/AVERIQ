@@ -6,12 +6,12 @@ type IconType = LucideIcon;
 export type Tone = 'accent' | 'ok' | 'warn' | 'danger' | 'info' | 'neutral';
 
 export const tonePill: Record<Tone, string> = {
-  accent: 'border-accent/30 bg-accent/10 text-accent',
-  ok: 'border-ok/30 bg-ok/10 text-ok',
-  warn: 'border-warn/30 bg-warn/10 text-warn',
-  danger: 'border-danger/30 bg-danger/10 text-danger',
-  info: 'border-info/35 bg-info/10 text-info',
-  neutral: 'border-line bg-elevated text-muted',
+  accent: 'border-accent-line bg-accent-soft text-accent-ink',
+  ok: 'border-ok/20 bg-ok-soft text-ok-ink',
+  warn: 'border-warn/20 bg-warn-soft text-warn-ink',
+  danger: 'border-danger/20 bg-danger-soft text-danger-ink',
+  info: 'border-info/20 bg-info-soft text-info-ink',
+  neutral: 'border-line bg-rail text-muted',
 };
 
 export const toneText: Record<Tone, string> = {
@@ -42,12 +42,12 @@ const toneDot: Record<Tone, string> = {
 };
 
 export const toneIconBox: Record<Tone, string> = {
-  accent: 'border-accent/25 bg-accent/10 text-accent',
-  ok: 'border-ok/25 bg-ok/10 text-ok',
-  warn: 'border-warn/25 bg-warn/10 text-warn',
-  danger: 'border-danger/25 bg-danger/10 text-danger',
-  info: 'border-info/25 bg-info/10 text-info',
-  neutral: 'border-line bg-elevated text-muted',
+  accent: 'bg-accent-soft text-accent-ink',
+  ok: 'bg-ok-soft text-ok-ink',
+  warn: 'bg-warn-soft text-warn-ink',
+  danger: 'bg-danger-soft text-danger-ink',
+  info: 'bg-info-soft text-info-ink',
+  neutral: 'bg-rail text-muted',
 };
 
 export const Pill: React.FC<{
@@ -68,7 +68,9 @@ export const Panel: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <section className={`rounded-[14px] border border-line bg-surface ${className}`}>{children}</section>
+  <section className={`rounded-[12px] border border-line bg-surface shadow-card ${className}`}>
+    {children}
+  </section>
 );
 
 export const PanelHeader: React.FC<{
@@ -82,11 +84,11 @@ export const PanelHeader: React.FC<{
     className={`flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 ${className}`}
   >
     <div className="min-w-0">
-      <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-        {Icon && <Icon className="h-[17px] w-[17px] shrink-0 text-accent" strokeWidth={1.8} />}
+      <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-6 text-ink">
+        {Icon && <Icon className="h-[18px] w-[18px] shrink-0 text-accent" strokeWidth={1.8} />}
         {title}
       </h3>
-      {description && <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p>}
+      {description && <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>}
     </div>
     {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
   </header>
@@ -96,18 +98,19 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'success' | 'warning' |
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-canvas hover:bg-accent/90',
-  secondary: 'border border-line bg-elevated text-ink hover:border-line-strong hover:bg-hover',
-  ghost: 'text-muted hover:bg-elevated hover:text-ink',
-  success: 'bg-ok text-canvas hover:bg-ok/90',
-  warning: 'bg-warn text-canvas hover:bg-warn/90',
-  danger: 'border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20',
+  primary: 'bg-accent text-accent-foreground shadow-xs hover:bg-accent-strong',
+  secondary:
+    'border border-line bg-surface text-ink shadow-xs hover:border-accent-line hover:bg-hover',
+  ghost: 'text-muted hover:bg-hover hover:text-ink',
+  success: 'bg-ok text-white shadow-xs hover:bg-ok/90',
+  warning: 'bg-warn-strong text-white shadow-xs hover:bg-warn-strong/90',
+  danger: 'border border-danger/25 bg-danger-soft text-danger-ink hover:border-danger/40 hover:bg-danger/15',
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-xs',
   md: 'h-9 px-3.5 text-[13px]',
-  lg: 'h-11 px-4 text-sm',
+  lg: 'h-10 px-4 text-sm',
 };
 
 export const Button: React.FC<
@@ -137,16 +140,16 @@ export const PageIntro: React.FC<{
   <header className="flex flex-wrap items-end justify-between gap-4">
     <div className="min-w-0 max-w-3xl">
       {eyebrow && (
-        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+        <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+          {Icon && <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />}
           {eyebrow}
         </div>
       )}
-      <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink sm:text-xl">
-        {Icon && <Icon className="h-[19px] w-[19px] shrink-0 text-accent" strokeWidth={1.8} />}
+      <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">
         {title}
       </h2>
       {description && (
-        <p className="mt-1.5 text-[13px] leading-relaxed text-muted sm:text-sm">{description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
       )}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -160,11 +163,12 @@ export const StatCard: React.FC<{
   hint?: React.ReactNode;
   icon?: IconType;
   tone?: Tone;
+  trend?: React.ReactNode;
   onClick?: () => void;
   className?: string;
-}> = ({ label, value, unit, hint, icon: Icon, tone = 'neutral', onClick, className = '' }) => {
-  const classes = `group w-full rounded-[14px] border border-line bg-surface p-5 text-left transition-colors duration-150 ${
-    onClick ? 'hover:border-line-strong hover:bg-elevated/50' : ''
+}> = ({ label, value, unit, hint, icon: Icon, tone = 'neutral', trend, onClick, className = '' }) => {
+  const classes = `group w-full rounded-[12px] border border-line bg-surface p-5 text-left shadow-card transition-all duration-150 ${
+    onClick ? 'hover:-translate-y-px hover:border-accent-line hover:shadow-pop' : ''
   } ${className}`;
   const body = (
     <>
@@ -172,19 +176,20 @@ export const StatCard: React.FC<{
         <span className="text-[13px] font-medium text-muted">{label}</span>
         {Icon && (
           <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border ${toneIconBox[tone]}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${toneIconBox[tone]}`}
           >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            <Icon className="h-[21px] w-[21px]" strokeWidth={1.8} />
           </span>
         )}
       </div>
-      <div className="mt-3 flex items-baseline gap-1.5">
-        <span className="text-[28px] font-semibold leading-none tracking-tight text-ink tabular-nums">
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <span className="text-[32px] font-bold leading-none tracking-tight text-ink tabular-nums">
           {value}
         </span>
         {unit && <span className="text-sm font-medium text-muted">{unit}</span>}
       </div>
-      {hint && <div className="mt-2.5 text-xs leading-relaxed text-faint">{hint}</div>}
+      {hint && <div className="mt-2.5 text-xs leading-relaxed text-muted">{hint}</div>}
+      {trend && <div className="mt-2">{trend}</div>}
     </>
   );
 
@@ -203,7 +208,7 @@ export const Meter: React.FC<{
   tone?: Tone;
   className?: string;
 }> = ({ value, tone = 'accent', className = '' }) => (
-  <div className={`h-1.5 w-full overflow-hidden rounded-full bg-hover ${className}`}>
+  <div className={`h-1.5 w-full overflow-hidden rounded-full bg-line ${className}`}>
     <div
       className={`h-full rounded-full transition-all duration-500 ${toneBar[tone]}`}
       style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
@@ -217,9 +222,13 @@ export const EmptyState: React.FC<{
   description?: React.ReactNode;
   action?: React.ReactNode;
 }> = ({ icon: Icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-surface/60 px-6 py-10 text-center">
-    {Icon && <Icon className="h-6 w-6 text-accent" strokeWidth={1.8} />}
-    <p className="mt-3 text-sm font-medium text-ink">{title}</p>
+  <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-line-strong bg-rail px-6 py-10 text-center">
+    {Icon && (
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
+        <Icon className="h-5 w-5" strokeWidth={1.8} />
+      </span>
+    )}
+    <p className="mt-3 text-sm font-semibold text-ink">{title}</p>
     {description && <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">{description}</p>}
     {action && <div className="mt-4">{action}</div>}
   </div>
@@ -234,4 +243,8 @@ export const StepBadge: React.FC<{ children: React.ReactNode; tone?: Tone }> = (
   >
     {children}
   </span>
+);
+
+export const Skeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`animate-pulse rounded-md bg-line ${className}`} aria-hidden="true" />
 );

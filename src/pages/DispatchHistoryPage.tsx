@@ -35,10 +35,10 @@ export const DispatchHistoryPage: React.FC = () => {
   }, [logs, query, selectedCategory]);
 
   const badgeTone: Record<string, string> = {
-    critical: 'border-red-500/35 bg-red-500/15 text-red-300',
-    warning: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
-    success: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300',
-    info: 'border-cyan-500/35 bg-cyan-500/15 text-cyan-300',
+    critical: 'border-danger/25 bg-danger-soft text-danger-ink',
+    warning: 'border-warn/25 bg-warn-soft text-warn-ink',
+    success: 'border-ok/25 bg-ok-soft text-ok-ink',
+    info: 'border-accent-line bg-accent-soft text-accent-ink',
   };
 
   return (
@@ -113,7 +113,7 @@ export const DispatchHistoryPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-line">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="transition-colors hover:bg-elevated/40">
+                <tr key={log.id} className="transition-colors hover:bg-hover">
                   <td className="whitespace-nowrap px-5 py-3.5 font-mono-tech text-muted">
                     {log.timestamp}
                   </td>

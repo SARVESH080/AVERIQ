@@ -227,7 +227,7 @@ export const MultiEmergencyPage: React.FC = () => {
                   (h) => h.id === (c.assignedHospitalId || c.hospitalMatch.recommendedHospitalId)
                 );
                 return (
-                  <article key={c.id} className="rounded-xl border border-line bg-rail p-4">
+                  <article key={c.id} className="rounded-[12px] border border-line bg-rail p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -323,7 +323,7 @@ export const MultiEmergencyPage: React.FC = () => {
                 )}
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   {primarySibling ? (
-                    <div className="rounded-xl border border-info/35 bg-rail p-4">
+                    <div className="rounded-[12px] border border-info/35 bg-rail p-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono-tech text-xs font-semibold text-info">
                           Emergency A · {primarySibling.id}
@@ -343,13 +343,13 @@ export const MultiEmergencyPage: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-line bg-rail p-4 text-xs leading-relaxed text-muted">
+                    <div className="rounded-[12px] border border-line bg-rail p-4 text-xs leading-relaxed text-muted">
                       The competing primary incident has since closed or been reassigned, so this unit
                       is no longer contested.
                     </div>
                   )}
 
-                  <div className="rounded-xl border border-ok/35 bg-rail p-4">
+                  <div className="rounded-[12px] border border-ok/35 bg-rail p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-tech text-xs font-semibold text-ok">
                         Emergency B · {conflictCase.id}
@@ -512,7 +512,7 @@ export const MultiEmergencyPage: React.FC = () => {
             </Panel>
           )}
 
-          <div className="rounded-xl border border-line bg-rail p-4 text-[11px] leading-relaxed text-faint">
+          <div className="rounded-[12px] border border-line bg-rail p-4 text-[11px] leading-relaxed text-faint">
             Simulation note: all incidents are simulated. The contention check above runs live over the
             current case list — it is not a static illustration.
           </div>

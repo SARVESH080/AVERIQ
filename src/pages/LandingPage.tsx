@@ -160,7 +160,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Live dispatch snapshot driven by real simulation state */}
-        <Panel className="overflow-hidden bg-rail shadow-2xl shadow-black/40">
+        <Panel className="overflow-hidden bg-rail shadow-pop">
           <div className="flex items-center justify-between gap-2 border-b border-line bg-surface/80 px-4 py-3">
             <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
               <Radio className="h-3.5 w-3.5 text-accent" />
@@ -330,7 +330,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <article className="rounded-xl border border-danger/25 bg-surface p-5">
+          <article className="rounded-[12px] border border-danger/25 bg-surface p-5">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-danger">
               <AlertTriangle className="h-4 w-4" />
               The ghost nearest
@@ -354,7 +354,7 @@ export const LandingPage: React.FC = () => {
             </p>
           </article>
 
-          <article className="rounded-xl border border-warn/25 bg-surface p-5">
+          <article className="rounded-[12px] border border-warn/25 bg-surface p-5">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warn">
               <Stethoscope className="h-4 w-4" />
               The capability gap
@@ -371,7 +371,7 @@ export const LandingPage: React.FC = () => {
             </p>
           </article>
 
-          <article className="rounded-xl border border-info/25 bg-surface p-5">
+          <article className="rounded-[12px] border border-info/25 bg-surface p-5">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-info">
               <Building2 className="h-4 w-4" />
               The wrong destination
@@ -426,7 +426,7 @@ export const LandingPage: React.FC = () => {
           </Button>
         </div>
 
-        <ol className="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-8 grid gap-px overflow-hidden rounded-[12px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {WORKFLOW_STEPS.map((step) => (
             <li key={step.step} className="flex flex-col bg-surface p-5">
               <div className="flex items-center justify-between gap-2">
@@ -451,7 +451,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Explainability example: real engine output */}
-      <section aria-labelledby="explain-heading" className="rounded-2xl border border-line bg-rail p-6 sm:p-8">
+      <section aria-labelledby="explain-heading" className="rounded-[14px] border border-line bg-rail p-6 sm:p-8">
         <div className="max-w-2xl">
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent/90">
             Explainable by design
@@ -471,7 +471,7 @@ export const LandingPage: React.FC = () => {
 
         {example.best ? (
           <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="rounded-xl border border-accent/30 bg-surface p-5">
+            <div className="rounded-[12px] border border-accent/30 bg-surface p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">
@@ -542,7 +542,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-xl border border-line bg-surface p-5">
+              <div className="rounded-[12px] border border-line bg-surface p-5">
                 <h3 className="text-sm font-semibold text-ink">Ranked against the rest of the fleet</h3>
                 <div className="mt-3 space-y-2.5">
                   {example.allocation.candidates
@@ -574,7 +574,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {example.excluded.length > 0 && (
-                <div className="rounded-xl border border-danger/30 bg-danger/5 p-5">
+                <div className="rounded-[12px] border border-danger/30 bg-danger/5 p-5">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <Satellite className="h-4 w-4 text-danger" />
                     Refused before scoring
@@ -593,7 +593,7 @@ export const LandingPage: React.FC = () => {
               )}
 
               {example.allocation.naiveAvoidanceReason && (
-                <div className="rounded-xl border border-warn/30 bg-warn/5 p-5">
+                <div className="rounded-[12px] border border-warn/30 bg-warn/5 p-5">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <AlertTriangle className="h-4 w-4 text-warn" />
                     What a distance-only system would have done
@@ -626,7 +626,7 @@ export const LandingPage: React.FC = () => {
           {DIFFERENTIATORS.map((item) => {
             const Icon = DIFFERENTIATOR_ICONS[item.id] ?? ShieldCheck;
             return (
-              <article key={item.id} className="flex flex-col rounded-xl border border-line bg-surface p-5">
+              <article key={item.id} className="flex flex-col rounded-[12px] border border-line bg-surface p-5">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-accent/30 bg-accent/10">
                   <Icon className="h-4 w-4 text-accent" />
                 </span>
@@ -643,7 +643,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Human supervision */}
-      <section className="grid items-center gap-8 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1fr]">
+      <section className="grid items-center gap-8 rounded-[14px] border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1fr]">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent/90">
             Human supervision
@@ -685,7 +685,7 @@ export const LandingPage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="rounded-xl border border-line bg-rail p-4">
+        <div className="rounded-[12px] border border-line bg-rail p-4">
           <div className="flex items-center justify-between px-1 pb-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
               Decision journal
@@ -714,7 +714,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="relative overflow-hidden rounded-2xl border border-accent/25 bg-blueprint bg-surface px-6 py-10 sm:px-10 sm:py-12">
+      <section className="relative overflow-hidden rounded-[14px] border border-accent/25 bg-blueprint bg-surface px-6 py-10 sm:px-10 sm:py-12">
         <div className="relative max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent">
             <MapPin className="h-4 w-4" />

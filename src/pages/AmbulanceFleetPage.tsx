@@ -101,7 +101,7 @@ export const AmbulanceFleetPage: React.FC = () => {
                         ? 'bg-accent/5'
                         : unit.gpsScore < 70
                         ? 'bg-danger/5 hover:bg-danger/10'
-                        : 'hover:bg-elevated/40'
+                        : 'hover:bg-hover'
                     }`}
                   >
                     <td className="whitespace-nowrap px-5 py-3.5">

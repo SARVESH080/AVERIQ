@@ -216,7 +216,7 @@ export const GpsTrustPage: React.FC = () => {
                           ? 'bg-accent/5'
                           : bad
                           ? 'bg-danger/5 hover:bg-danger/10'
-                          : 'hover:bg-elevated/60'
+                          : 'hover:bg-hover'
                       }`}
                     >
                       <td className="whitespace-nowrap px-3 py-3">
@@ -260,7 +260,7 @@ export const GpsTrustPage: React.FC = () => {
                             setSelectedUnitId(unit.id);
                             toggleGpsAnomalySimulation(unit.id);
                           }}
-                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition ${
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-semibold transition ${
                             bad
                               ? 'border-ok/40 bg-ok/10 text-ok hover:bg-ok/20'
                               : 'border-danger/35 bg-danger/10 text-danger hover:bg-danger/20'
@@ -389,7 +389,7 @@ export const GpsTrustPage: React.FC = () => {
         )}
       </div>
 
-      <p className="rounded-xl border border-line bg-rail px-4 py-3 text-[11px] leading-relaxed text-faint">
+      <p className="rounded-[12px] border border-line bg-rail px-4 py-3 text-[11px] leading-relaxed text-faint">
         Simulation note: fleet telemetry and trust scores are demonstration inputs. The rules engine
         reads them live: units below 70% trust or not marked Verified are never scored by Agent 02,
         and verified trust contributes 28% of the allocation score.

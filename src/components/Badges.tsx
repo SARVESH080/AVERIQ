@@ -68,11 +68,17 @@ export const GpsTrustMeter: React.FC<{
   const barColor =
     tone === 'ok' ? 'bg-ok' : tone === 'accent' ? 'bg-accent' : tone === 'warn' ? 'bg-warn' : 'bg-danger';
   const textColor =
-    tone === 'ok' ? 'text-ok' : tone === 'accent' ? 'text-accent' : tone === 'warn' ? 'text-warn' : 'text-danger';
+    tone === 'ok'
+      ? 'text-ok-ink'
+      : tone === 'accent'
+      ? 'text-accent-ink'
+      : tone === 'warn'
+      ? 'text-warn-ink'
+      : 'text-danger-ink';
 
   return (
     <div className="flex items-center gap-2">
-      <div className={`${compact ? 'w-14' : 'w-20'} h-1.5 overflow-hidden rounded-full bg-hover`}>
+      <div className={`${compact ? 'w-14' : 'w-20'} h-1.5 overflow-hidden rounded-full bg-line`}>
         <div
           className={`h-full rounded-full transition-all duration-300 ${barColor}`}
           style={{ width: `${score}%` }}
@@ -80,7 +86,7 @@ export const GpsTrustMeter: React.FC<{
       </div>
       <span className={`font-mono-tech text-xs font-semibold ${textColor}`}>{score}%</span>
       {!compact && gpsStatus !== 'Verified' && (
-        <span className="text-[11px] font-medium text-danger/90">({gpsStatus})</span>
+        <span className="text-[11px] font-medium text-danger-ink">({gpsStatus})</span>
       )}
     </div>
   );
