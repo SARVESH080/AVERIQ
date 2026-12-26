@@ -2,21 +2,30 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Ambulance as AmbulanceIcon,
+  Bandage,
   Building2,
+  Car,
   CheckCircle2,
   Clock,
   Cpu,
   GitBranch,
+  HeartPulse,
   Loader2,
   MapPin,
+  Minus,
+  Plus,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Siren,
   SlidersHorizontal,
+  Stethoscope,
   Undo2,
+  Wind,
   XCircle,
   Zap,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { AmbulanceStatusBadge, GpsTrustMeter, PriorityBadge } from '../components/Badges';
 import { DecisionJournal } from '../components/DecisionJournal';
 import { Button } from '../components/ui';
@@ -32,6 +41,25 @@ const EMERGENCY_TYPES: EmergencyType[] = [
   'Respiratory',
   'Other',
 ];
+
+const EMERGENCY_TYPE_ICONS: Record<EmergencyType, LucideIcon> = {
+  Cardiac: HeartPulse,
+  Accident: Car,
+  Trauma: Bandage,
+  Respiratory: Wind,
+  Other: Stethoscope,
+};
+
+const PATIENT_MAX = 25;
+
+const FIELD_CLASS =
+  'w-full rounded-[10px] border border-line bg-canvas px-3 text-[13px] text-ink placeholder:text-faint transition-colors focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15';
+
+const LABEL_CLASS = 'mb-1.5 block text-xs font-medium text-ink/80';
+
+function shortPresetName(presetLabel: string) {
+  return presetLabel.split('—')[0].replace('Industrial Estate', '').trim();
+}
 
 export const EmergencyManagementPage: React.FC = () => {
   const {
@@ -106,6 +134,10 @@ export const EmergencyManagementPage: React.FC = () => {
     setSymptoms(EMERGENCY_SYMPTOM_TEMPLATES[type]);
   };
 
+  const setPatientCountClamped = (value: number) => {
+    setPatientCount(Math.min(PATIENT_MAX, Math.max(1, Math.trunc(value) || 1)));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!location.trim() || !symptoms.trim() || isRunning) return;
@@ -117,7 +149,7 @@ export const EmergencyManagementPage: React.FC = () => {
       location: location.trim(),
       emergencyType,
       symptoms: symptoms.trim(),
-      patientCount: Math.max(1, patientCount),
+      patientCount: Math.min(PATIENT_MAX, Math.max(1, patientCount)),
       additionalInfo: additionalInfo.trim(),
     });
   };
@@ -199,165 +231,209 @@ export const EmergencyManagementPage: React.FC = () => {
       {/* Main Split: Registration Form (Left) + AI Agents & Dispatcher Approval (Right) */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Emergency Registration Form */}
-        <section className="rounded-xl border border-slate-800/80 bg-surface p-5 xl:col-span-4">
-          <div className="border-b border-slate-800/80 pb-3">
-            <h2 className="font-display text-base font-semibold text-slate-100">
-              Emergency Registration
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Log incoming 108/112 emergency call and invoke AVERIQ&apos;s 3 specialized AI agents.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            {/* Emergency ID */}
-            <div>
-              <label
-                htmlFor="emg-id"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
+        <section
+          aria-labelledby="emergency-registration-title"
+          className="self-start overflow-hidden rounded-[14px] border border-line bg-surface xl:col-span-4"
+        >
+          <header className="flex items-start gap-3 border-b border-line px-5 pb-4 pt-5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
+              <Siren className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="emergency-registration-title"
+                className="font-display text-[15px] font-semibold leading-5 tracking-tight text-ink"
               >
-                Emergency ID (Auto-Generated)
-              </label>
-              <input
-                id="emg-id"
-                type="text"
-                readOnly
-                value={nextEmergencyId}
-                className="w-full rounded-lg border border-slate-800 bg-canvas px-3 py-2 font-mono-tech text-xs font-semibold text-cyan-300 focus:outline-none"
-              />
+                Emergency Registration
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Log an incoming 108/112 call.
+              </p>
             </div>
+          </header>
 
-            {/* Patient Location + Quick Zone Presets */}
-            <div>
-              <label
-                htmlFor="patient-location"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
-              >
-                Patient Location
-              </label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-                <input
-                  id="patient-location"
-                  type="text"
-                  required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Enter street, junction or landmark"
-                  className="w-full rounded-lg border border-slate-700/80 bg-canvas py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-                />
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {CHENNAI_LOCATION_PRESETS.slice(0, 4).map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => setLocation(preset.label)}
-                    className="rounded border border-slate-800 bg-elevated px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-cyan-500/40 hover:text-cyan-200"
-                  >
-                    {preset.label.split('—')[0].trim()}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Emergency Type */}
-            <div>
-              <span className="mb-1.5 block text-xs font-medium text-slate-300">
-                Emergency Type
-              </span>
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 xl:grid-cols-3">
-                {EMERGENCY_TYPES.map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => handleTypeSelect(type)}
-                    className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition ${
-                      emergencyType === type
-                        ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200'
-                        : 'border-slate-800 bg-canvas text-slate-400 hover:border-slate-700 hover:text-slate-200'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Symptoms or Description */}
-            <div>
-              <label
-                htmlFor="emg-symptoms"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
-              >
-                Symptoms or Emergency Description
-              </label>
-              <textarea
-                id="emg-symptoms"
-                rows={3}
-                required
-                value={symptoms}
-                onChange={(e) => setSymptoms(e.target.value)}
-                placeholder="Describe clinical condition, consciousness, vitals..."
-                className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-              />
-            </div>
-
-            {/* Number of Patients + Additional Info */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-1">
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-3.5 px-5 py-4">
+              {/* Patient Location + Quick Zone Presets */}
               <div>
-                <label
-                  htmlFor="patient-count"
-                  className="mb-1.5 block text-xs font-medium text-slate-300"
-                >
-                  Number of Patients
+                <label htmlFor="patient-location" className={LABEL_CLASS}>
+                  Patient location{' '}
+                  <span className="text-danger" aria-hidden="true">
+                    *
+                  </span>
                 </label>
-                <input
-                  id="patient-count"
-                  type="number"
-                  min={1}
-                  max={25}
-                  value={patientCount}
-                  onChange={(e) => setPatientCount(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 font-mono-tech text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
+                <div className="relative">
+                  <MapPin
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+                    strokeWidth={1.8}
+                  />
+                  <input
+                    id="patient-location"
+                    type="text"
+                    required
+                    title={location}
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Enter street, junction or landmark"
+                    className={`${FIELD_CLASS} h-10 pl-9 pr-3`}
+                  />
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {CHENNAI_LOCATION_PRESETS.slice(0, 4).map((preset) => {
+                    const selected = location === preset.label;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        title={preset.label}
+                        aria-pressed={selected}
+                        onClick={() => setLocation(preset.label)}
+                        className={`inline-flex h-7 items-center rounded-md border px-2 text-[11px] font-medium transition-colors ${
+                          selected
+                            ? 'border-accent/45 bg-accent/10 text-accent'
+                            : 'border-line bg-canvas text-muted hover:border-line-strong hover:text-ink'
+                        }`}
+                      >
+                        {shortPresetName(preset.label)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Emergency Type */}
+              <div role="group" aria-labelledby="emergency-type-label">
+                <span id="emergency-type-label" className={LABEL_CLASS}>
+                  Emergency type
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {EMERGENCY_TYPES.map((type) => {
+                    const Icon = EMERGENCY_TYPE_ICONS[type];
+                    const selected = emergencyType === type;
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => handleTypeSelect(type)}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors ${
+                          selected
+                            ? 'border-accent/50 bg-accent/15 text-accent'
+                            : 'border-line bg-canvas text-muted hover:border-line-strong hover:text-ink'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+                        {type}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Symptoms */}
+              <div>
+                <label htmlFor="emg-symptoms" className={LABEL_CLASS}>
+                  Symptoms or emergency description{' '}
+                  <span className="text-danger" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <textarea
+                  id="emg-symptoms"
+                  rows={4}
+                  required
+                  value={symptoms}
+                  onChange={(e) => setSymptoms(e.target.value)}
+                  placeholder="Describe clinical condition, consciousness, vitals..."
+                  className={`${FIELD_CLASS} min-h-[104px] max-h-[148px] resize-none overflow-y-auto py-2.5 leading-relaxed [field-sizing:content]`}
+                />
+              </div>
+
+              {/* Number of Patients */}
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="patient-count" className="text-xs font-medium text-ink/80">
+                  Number of patients
+                </label>
+                <div className="flex items-center gap-0.5 rounded-[10px] border border-line bg-canvas p-0.5">
+                  <button
+                    type="button"
+                    aria-label="Decrease number of patients"
+                    disabled={patientCount <= 1}
+                    onClick={() => setPatientCountClamped(patientCount - 1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+                  >
+                    <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+                  </button>
+                  <input
+                    id="patient-count"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={PATIENT_MAX}
+                    value={patientCount}
+                    onChange={(e) => setPatientCountClamped(Number(e.target.value))}
+                    className="h-8 w-10 bg-transparent text-center font-mono-tech text-sm font-semibold text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Increase number of patients"
+                    disabled={patientCount >= PATIENT_MAX}
+                    onClick={() => setPatientCountClamped(patientCount + 1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+                  >
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Additional Information */}
+              <div>
+                <label htmlFor="additional-info" className={LABEL_CLASS}>
+                  Additional information{' '}
+                  <span className="font-normal text-faint">(optional)</span>
+                </label>
+                <textarea
+                  id="additional-info"
+                  rows={2}
+                  value={additionalInfo}
+                  onChange={(e) => setAdditionalInfo(e.target.value)}
+                  placeholder="Access gate, traffic conditions, caller note..."
+                  className={`${FIELD_CLASS} min-h-[60px] max-h-[102px] resize-none overflow-y-auto py-2 leading-relaxed [field-sizing:content]`}
                 />
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="additional-info"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
+            <div className="border-t border-line bg-rail/50 px-5 py-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
+                  Next emergency ID
+                </span>
+                <span className="font-mono-tech text-[11.5px] font-semibold tracking-tight text-accent">
+                  {nextEmergencyId}
+                </span>
+              </div>
+              <button
+                type="submit"
+                disabled={isRunning}
+                aria-busy={isRunning}
+                className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-3 text-[13px] font-semibold text-canvas transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Additional Information
-              </label>
-              <input
-                id="additional-info"
-                type="text"
-                value={additionalInfo}
-                onChange={(e) => setAdditionalInfo(e.target.value)}
-                placeholder="Access gate, traffic conditions, caller contact note..."
-                className="w-full rounded-lg border border-slate-700/80 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-              />
+                {isRunning ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Executing 3-agent pipeline...
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="h-4 w-4" strokeWidth={2} />
+                    Process Emergency with AVERIQ
+                  </>
+                )}
+              </button>
+              <p className="mt-2.5 text-center text-[11px] text-faint">
+                Runs 3 agents · you approve dispatch
+              </p>
             </div>
-
-            <button
-              type="submit"
-              disabled={isRunning}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isRunning ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Executing Multi-Agent Pipeline...
-                </>
-              ) : (
-                <>
-                  <Cpu className="h-4 w-4" />
-                  Process Emergency with AVERIQ
-                </>
-              )}
-            </button>
           </form>
         </section>
 
